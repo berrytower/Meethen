@@ -14,6 +14,8 @@ from typing import Any
 
 
 def _desktop() -> list[Path]:
+    if sys.platform != "win32":
+        return []
     kernel = ctypes.WinDLL("kernel32", use_last_error=True)
     family = "OpenAI.Codex_2p2nqsd0c76g0"
     count, size = ctypes.c_uint32(), ctypes.c_uint32()
@@ -42,9 +44,8 @@ def _desktop() -> list[Path]:
 def executables() -> list[Path]:
     # The Windows desktop package may be newer than the standalone CLI in PATH.
     paths: list[Path] = []
-    if sys.platform == "win32":
-        with contextlib.suppress(AttributeError, OSError, ValueError):
-            paths.extend(_desktop())
+    with contextlib.suppress(AttributeError, OSError, ValueError):
+        paths.extend(_desktop())
     if sys.platform == "darwin":
         paths.append(Path("/Applications/Codex.app/Contents/Resources/codex"))
     name = "codex.exe" if os.name == "nt" else "codex"
@@ -216,6 +217,9 @@ async def connect(path: Path) -> AsyncIterator[Server]:
         "--stdio",
         *[a for setting in _SETTINGS for a in ("-c", setting)],
     ]
+    creationflags = 0
+    if sys.platform == "win32":
+        creationflags = subprocess.CREATE_NO_WINDOW
     with tempfile.TemporaryDirectory(prefix="meethen-audio-", ignore_cleanup_errors=True) as folder:
         child = subprocess.Popen(
             args,
@@ -224,7 +228,7 @@ async def connect(path: Path) -> AsyncIterator[Server]:
             stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,
             stderr=subprocess.DEVNULL,
-            creationflags=subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0,
+            creationflags=creationflags,
         )
         try:
             server = Server(child, folder)

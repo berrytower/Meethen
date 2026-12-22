@@ -77,8 +77,8 @@ test('undo and redo across fields, removal and restoration respect native contro
 test('compares both revisions and their citations without changing which revision is editable', async () => {
   const { read, revise } = await open(latest)
   read.mockResolvedValueOnce(base)
-  click('比較版本')
-  const comparison = await screen.findByRole('region', { name: '版本差異' })
+  await act(async () => { click('比較版本') })
+  const comparison = screen.getByRole('region', { name: '版本差異' })
   expect(comparison).toHaveTextContent('第 1 版')
   expect(comparison).toHaveTextContent('第 2 版')
   expect(comparison).toHaveTextContent('全場共 3 段')
