@@ -1,0 +1,62 @@
+const zh = {
+  enter: '按 Enter 跳至第一筆原段連結', add: '加入資料',
+  continuation: '後續補充',
+  scope: '查找範圍', records: '選取既有紀錄', filter: '輸入紀錄名稱', clear: '清空範圍',
+  remove: '移出範圍', selectHint: '只查選取的紀錄。移出範圍仍會保留原檔，可到會議紀錄刪除。',
+  fromCase: '從案件夾帶入，新增的紀錄需另行歸案。',
+  available: '可查文字', partial: '可查文字，分析未完成', missing: '紀錄已移除或無法讀取',
+  files: (n: number) => n + ' 份紀錄', notReady: (n: number) => n + ' 份尚無可查文字',
+  file: '預覽歸案',
+  media: '加入錄音或字幕', mediaHelp: '上傳後回到這裡選取既有紀錄。', noRecords: '沒有符合的紀錄。',
+  caseHint: '搜尋原話、整理稿或「待確認」',
+  search: '搜尋這批紀錄', hint: '搜尋原話、整理稿或「待確認」',
+  original: '原文',
+  unknown: '會議日期未填', caution: '請核對限制，提問或後續發言不代表核准。',
+  noHits: '這個範圍內沒有符合的原文。試試較短的詞，或加入其他紀錄。', next: '緊接下一段', hit: '符合字詞',
+  choose: '選用原文', chosen: '取消選用', maxQuotes: '最多選用 12 段原文。',
+  open: '查看原段', newTab: '在新分頁開啟',
+  inUse: '請先移除對應的引文。',
+}
+
+const cn: typeof zh = {
+  enter: '按 Enter 跳至第一条原段链接', add: '加入数据',
+  continuation: '后续补充',
+  scope: '查找范围', records: '选取既有记录', filter: '输入记录名称', clear: '清空范围',
+  remove: '移出范围', selectHint: '只查选取的记录。移出范围仍会保留原文件，可到会议记录删除。',
+  fromCase: '从案件夹带入，添加的记录需另行归案。',
+  available: '可查文字', partial: '可查文字，分析未完成', missing: '记录已移除或无法读取',
+  files: (n: number) => n + ' 份记录', notReady: (n: number) => n + ' 份尚无可查文字',
+  file: '预览归案',
+  media: '加入录音或字幕', mediaHelp: '上传后回到这里选取既有记录。', noRecords: '没有符合的记录。',
+  caseHint: '搜索原话、整理稿或「待确认」',
+  search: '搜索这批记录', hint: '搜索原话、整理稿或「待确认」',
+  original: '原文',
+  unknown: '会议日期未填', caution: '请核对限制，提问或后续发言不代表批准。',
+  noHits: '这个范围内没有符合的原文。试试较短的词，或加入其他记录。', next: '紧接下一段', hit: '符合字词',
+  choose: '选用原文', chosen: '取消选用', maxQuotes: '最多选用 12 段原文。',
+  open: '查看原段', newTab: '在新标签页打开',
+  inUse: '请先移除对应的引文。',
+}
+
+const en: typeof zh = {
+  caseHint: 'Search passages, minutes or “needs review”',
+  enter: 'Press Enter to focus the first passage link', add: 'Add data',
+  continuation: 'Further context',
+  scope: 'Search scope', records: 'Choose existing records', filter: 'Filter by record name', clear: 'Clear scope',
+  remove: 'Remove from scope', selectHint: 'Only chosen records are searched. Removing them here keeps the originals in Meetings, where you can delete them.',
+  fromCase: 'From this case. Review new records before filing.',
+  available: 'Text ready', partial: 'Text ready, analysis incomplete', missing: 'Record removed or unavailable',
+  files: n => n + ' records', notReady: n => n + ' without searchable text',
+  file: 'Review filing',
+  media: 'Add audio or captions', mediaHelp: 'After upload, return here to select existing records.', noRecords: 'No matching records.',
+  search: 'Search these records', hint: 'Search passages, minutes or “needs review”',
+  original: 'Original passages',
+  unknown: 'Meeting date unknown', caution: 'Check the reply and any limits. A question or a later remark does not imply approval.',
+  noHits: 'No passages match in this scope. Try a shorter term or add records.', next: 'Next passage', hit: 'Match',
+  choose: 'Use passage', chosen: 'Deselect passage', maxQuotes: 'Select up to 12 passages.',
+  open: 'Open passage', newTab: 'Open in a new tab',
+  inUse: 'Remove the corresponding citation first.',
+}
+
+export const verificationCopy = { zh, cn, en }
+export type VerificationCopy = typeof zh

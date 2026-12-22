@@ -1,0 +1,96 @@
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+/*.override.md
+
+# Private meeting data and model caches
+data/
+models/
+artifacts/
+benchmarks/results/
+*.wav
+*.mp3
+*.m4a
+*.mp4
+*.mov
+*.webm
+*.vtt
+*.srt
+*.docx
+*.db
+*.sqlite
+*.sqlite3
+*.log
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.cache/
+.coverage
+htmlcov/
+dist/
+build/
+*.egg-info/
+
+# Node
+node_modules/
+apps/web/coverage/
+*.tsbuildinfo
+playwright-report/
+test-results/
+
+# Local design previews and browser verification artifacts
+/.local-preview/
+/apps/web/design-demos/
+**/qa/results/
+
+# IDE / OS
+.DS_Store
+.idea/
+.vscode/
+
+# Local material and generated files
+archive/
+private/
+backups/
+exports/
+recordings/
+*.db-*
+*.sqlite-*
+*.sqlite3-*
+*.safetensors
+*.gguf
+*.zip
+*.flac
+*.ogg
+*.mpeg
+*.mpga
+*.mkv
+*.avi
+*.onnx
+*.pt
+*.bin
+*.pfx
+*.p12
+*.jsonl
+*.worker-lock*
+
+/.local/
+/.secrets/
+*.aup3
+*.aac
+*.m4v
+*.wma
+*.opus
+*.m4b
+
+# Custom local installations
+Meethen-data/
+*.vhdx

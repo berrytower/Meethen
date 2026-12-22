@@ -1,0 +1,6 @@
+{
+  "en":    {"name": "English", "ui": true, "sample": true, "docs": true, "output": true, "speech": "en", "aliases": ["en"]},
+  "zh-CN": {"name": "简体中文", "ui": true, "sample": true, "docs": true, "output": true, "speech": "zh", "aliases": ["zh-Hans", "zh-CN", "zh-SG"]},
+  "zh-TW": {"name": "繁體中文", "ui": true, "sample": true, "docs": true, "output": true, "speech": "zh", "aliases": ["zh-Hant", "zh-TW", "zh-HK", "zh-MO", "zh"]},
+  "ja":    {"name": "日本語", "ui": false, "sample": false, "docs": false, "output": true, "speech": "ja", "aliases": ["ja"]}
+}

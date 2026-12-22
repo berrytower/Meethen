@@ -1,0 +1,100 @@
+.reading-layer {
+  display: flex; flex-direction: column; gap: 15px; align-items: stretch;
+  line-height: 1.6; color: var(--text); overflow-wrap: anywhere; box-sizing: border-box;
+  animation: meethen-reader-reveal 145ms ease-out;
+}
+.reading-layer > *, .reading-layer .wb-summary-editor { min-width: 0; flex-shrink: 0; }
+.reading-layer > header, .reader-quotes blockquote > div {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px;
+}
+.reading-layer > header { font-size: 18px; padding-block-end: 8px; border-bottom: 1px solid var(--line); }
+.reading-context { background: var(--soft); border-inline-start: 3px solid var(--accent); padding: 10px 14px; }
+.reading-context > strong { margin-inline-start: 12px; color: var(--accent); }
+.reading-context > span, .reader-quotes blockquote > div span { color: var(--muted); font-size: 14px; }
+.reading-context > p, .reader-quotes p { margin: 4px 0; white-space: pre-wrap; }
+.reader-quotes blockquote { margin: 0; padding: 4px 0 14px; border-bottom: 1px solid var(--line); }
+.reader-quotes blockquote + blockquote, .reader-quotes details { margin-top: 10px; }
+.reader-quotes summary { color: var(--accent); cursor: pointer; }
+.reading-selection {
+  position: fixed; z-index: 16; display: flex; flex-wrap: wrap; align-items: center; gap: 2px;
+  background: var(--surface); color: var(--text); padding: 5px; border-radius: 12px; border: 1px solid var(--line);
+  max-width: calc(100vw - 16px); box-sizing: border-box; box-shadow: 0 6px 24px rgb(19 42 50 / .16);
+  animation: meethen-reader-reveal 105ms ease-out;
+}
+.reading-selection button, :is(.passage-related, .passage-ask), .passage-select, .reading-verify {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 6px 9px; min-height: 32px; background: transparent; color: var(--accent);
+  font: inherit; font-size: 14px; border: 0; border-radius: 7px; cursor: pointer;
+}
+.reading-selection button { color: var(--text); min-height: 36px; }
+.reading-selection button:hover, :is(.passage-related, .passage-ask):hover, .passage-select:hover,
+.reading-verify:hover, .reading-verify[aria-expanded=true] { background: var(--active); color: var(--accent); }
+.reading-selection span { color: var(--muted); font-size: 13px; margin-inline: 6px; }
+.reading-notice { position: fixed; display: flex; gap: 8px; align-items: center; bottom: 22px; left: 50%; transform: translateX(-50%);
+  padding: 8px 14px; border-radius: 10px; box-shadow: 0 3px 16px rgb(19 42 50 / .12); z-index: 17;
+  margin: 0; background: var(--surface); border: 1px solid var(--line); color: var(--text); font-size: 14px; pointer-events: none; }
+.passage-select { font-variant-numeric: tabular-nums; flex-shrink: 0; min-width: 32px; padding: 3px 5px; color: var(--muted);
+  border: 1px solid var(--line); border-radius: 7px; touch-action: none; cursor: crosshair; user-select: none; }
+.passage-select[aria-pressed=true] { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+:is(.passage-related, .passage-ask) { font-size: 13px; padding: 4px 6px; flex-shrink: 0; }
+.wb-utterance .wb-passage-heading { user-select: none; }
+.wb-passage-heading :is(.passage-related, .passage-ask) { order: 1; }
+.wb-passage-heading .wb-passage-toggle { order: 2; }
+.wb-passage-tools { user-select: none; }
+.wb-utterance > .wb-passage-tools:not([hidden]) { margin-top: 10px; }
+.passage-ask { color: var(--muted); }
+@media (max-width: 580px) {
+  .wb-passage-heading .passage-ask { display: none; }
+}
+.wb-utterance, .minutes-review [data-item] { transition: box-shadow 150ms, background-color 150ms; }
+.wb-utterance[data-range-selected], .wb-utterance[data-connected], .minutes-review [data-item][data-connected] {
+  background-color: color-mix(in srgb, var(--active) 48%, var(--surface));
+  box-shadow: -8px 0 color-mix(in srgb, var(--active) 48%, var(--surface)), -11px 0 var(--accent);
+}
+.wb-utterance .passage-content { cursor: text; }
+.minutes-review .reading-verify { font-size: 13px; margin-block: 2px; }
+.minutes-review .mr-text mark:is([data-kind=number], [data-kind=condition], [data-kind=detail]) { cursor: help; }
+.minutes-review .mr-text mark[data-kind=detail]:hover { text-decoration: underline dotted var(--accent); text-underline-offset: 4px; }
+.reading-layer .wb-summary-editor textarea { width: 100%; min-height: min(55dvh, 440px); font: inherit; line-height: 1.8; }
+.reading-layer .wb-summary-editor > div { flex-wrap: wrap; }
+@keyframes meethen-reader-reveal { from { opacity: .35; transform: translateY(3px); } }
+@media screen and (width < 1180px) {
+  .workbench-app .reading-layer[data-locating] { display: none; }
+  .workbench-app :is(.reading-layer, .mr-panel) {
+    position: fixed; z-index: 12; width: min(430px, 100vw - 16px); inset-block: 8px; right: 8px;
+    max-height: calc(100dvh - 16px); overflow: auto; overscroll-behavior: contain;
+    padding: 14px; border-radius: 14px; background: var(--surface);
+    box-shadow: 0 10px 45px rgb(15 30 40 / .22); border: 1px solid var(--line);
+  }
+}
+@media screen and (960px <= width < 1180px) {
+  .workbench-app[data-reading-focus] .wb-document :is(.reading-layer, .mr-panel) {
+    width: var(--meeting-rail); right: var(--meeting-rail-right);
+    border-radius: 0; box-shadow: none; border-width: 0 0 0 1px; inset-block: 28px;
+  }
+}
+/* At desktop zoom keep all five section filters clickable beside a quote.
+   Reserve their space before opening it so the selection never reflows. */
+@media screen and (min-width: 560px) and (max-width: 1179px) {
+  .minutes-review .mr-links { column-gap: 6px; }
+  .minutes-review .mr-links > button { padding-inline: 2px; gap: 3px; }
+  .workbench-app .reading-layer[data-panel=evidence] {
+    width: clamp(260px, 100% - var(--preview-nav, 0px) - 366px, 430px);
+  }
+}
+@media screen and (min-width: 851px) and (max-width: 1179px) {
+  .workbench-app:not([data-reading-focus]) .reading-layer { --preview-nav: var(--wb-navigation); }
+}
+@media screen and (min-width: 560px) and (max-width: 640px) {
+  .minutes-review .mr-links { column-gap: 4px; }
+  .minutes-review .mr-links > button { font-size: 14px; padding-inline: 0; gap: 2px; }
+}
+@media (max-width: 630px) {
+  .wb-utterance .wb-passage-heading { flex-wrap: wrap; }
+  .wb-passage-heading .wb-passage-origin { flex-basis: 36%; }
+  .reading-notice { width: max-content; max-width: calc(100vw - 24px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reading-layer, .reading-selection { animation: none; }
+  .wb-utterance, .minutes-review [data-item] { transition: none; }
+}

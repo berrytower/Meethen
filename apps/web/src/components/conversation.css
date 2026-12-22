@@ -1,0 +1,47 @@
+/* A new line of the answer should not move the next question or Stop button. */
+.conversation-log {
+  position: relative;
+  height: clamp(148px, 34dvh, 320px);
+  min-width: 0;
+  overflow: auto;
+  overflow-anchor: none;
+  scrollbar-gutter: stable;
+  scroll-padding-block: 6px;
+}
+.conversation-log:focus-visible { outline-offset: -2px; }
+.conversation-log :has(> .conversation-wait) { padding-block-end: 48px; }
+.conversation-wait {
+  display: flex;
+  position: sticky;
+  top: 0;
+  align-items: center;
+  gap: 8px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 14px;
+}
+.mr-thread .conversation-wait { background: var(--soft); }
+.conversation-held { display: grid; gap: 4px; max-height: min(26dvh, 160px); overflow: auto; }
+.conversation-held > div { display: flex; align-items: center; gap: 6px; }
+.conversation-held button:first-child {
+  flex: 1; min-width: 0; text-align: start; justify-content: start;
+  overflow: hidden; white-space: nowrap; text-overflow: ellipsis; display: block;
+}
+.conversation-held button:last-child { flex: none; min-width: 44px; }
+.conversation-update {
+  position: fixed; z-index: 6; inset-inline-end: 20px; bottom: 24px;
+  max-inline-size: calc(100vw - 40px);
+}
+.conversation-update ~ .conversation-update { bottom: 80px; }
+.conversation-update .wb-secondary {
+  background: var(--surface); border: 1px solid var(--accent); color: var(--accent); gap: 8px;
+  box-shadow: 0 3px 12px rgb(0 0 0 / .12); white-space: normal;
+}
+@media screen and (min-width: 1180px) {
+  .workbench-app:not([data-reading-focus]) > .conversation-update {
+    inset-inline-end: calc(var(--meeting-rail-right) + var(--meeting-rail) + var(--meeting-gap));
+  }
+  .workbench-app:not([data-reading-focus]):has(#meeting-minutes:not([hidden]) .mr-panel) > .conversation-update[data-comparison] {
+    display: none;
+  }
+}

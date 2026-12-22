@@ -1,0 +1,45 @@
+/* Both the shell and the unsaved preview derive their palette from the same two colors. */
+:root, .pref-preview {
+  --surface: #fff;
+  --accent: #215f4b;
+  --on-accent: var(--surface);
+  --text: light-dark(#1c2924, #f1f4f6);
+  --muted: light-dark(#45544e, #bfcad0);
+  --ground: color-mix(in srgb, var(--accent) 7%, var(--surface));
+  --line: color-mix(in srgb, var(--text) 14%, var(--surface));
+  --control: color-mix(in srgb, var(--text) 46%, var(--surface));
+  --soft: color-mix(in srgb, var(--accent) 5%, var(--surface));
+  --active: color-mix(in srgb, var(--accent) 14%, var(--surface));
+  --hover-fill: color-mix(in srgb, var(--text) 85%, var(--surface));
+  --warning: light-dark(#694407, #ffda98);
+  --warning-bg: light-dark(#fff6df, #46371f);
+  --danger: light-dark(#913a30, #ffb1a9);
+  --danger-bg: light-dark(#fff2ee, #502b2b);
+  --highlight: light-dark(#ffdf86, #785612);
+  accent-color: var(--accent);
+}
+.workbench-app mark { background: var(--highlight); color: inherit; }
+.workbench-app :is(textarea, select, input):not([type=checkbox], [type=radio])::placeholder { color: var(--muted); }
+.workbench-app :is(.wb-primary, .wb-permanent-delete):hover { color: var(--surface); }
+.workbench-app .wb-document :is(.mr-text, .wb-utterance > p, .minutes-review textarea, .meeting-note-preview p,
+  .wb-summary-text, .wb-source-content p, .wb-summary-editor textarea, .wb-quote-text,
+  .assistant-focus .mr-selection, .conversation-log p, .mr-composer textarea, .revision-diff, .mr-quotes blockquote p,
+  .da-result, .local-review blockquote, .wb-meeting-secondary textarea, .wb-transcript-section textarea):not(:where(.ai-markdown *)) {
+  font-family: var(--reading-font);
+  font-size: var(--reading-size);
+  line-height: var(--reading-height);
+}
+.workbench-app .wb-document :is(.wb-utterance > p, .minutes-group > ul, .wb-summary-text, .wb-summary-editor textarea) {
+  max-width: var(--reading-width);
+}
+.workbench-app .wb-document .minutes-group > ul > li + li { padding-top: var(--reading-gap); }
+.workbench-app .wb-document .wb-utterance { padding-block: calc(var(--reading-gap) + 4px); }
+[data-density=compact] .workbench-app .wb-nav a,
+[data-density=compact] .workbench-app .wb-sidebar-footer > :is(a, button),
+[data-density=compact] .workbench-app .wb-recent-row a { min-height: 36px; padding-block: 4px; }
+[data-density=compact] .workbench-app :is(.wb-recent, .wb-sidebar-footer) { padding-top: 8px; }
+[data-density=compact] .workbench-app :is(.wb-tabs, .wb-nav) { margin-top: 10px; }
+[data-density=compact] .workbench-app .wb-tabs button { min-height: 42px; }
+[data-density=compact] .workbench-app .wb-document { padding-block: 16px 28px; }
+[data-density=compact] .workbench-app .wb-archive-item > button { padding-block: 10px; }
+[data-density=compact] .workbench-app .wb-document .wb-utterance { padding-block: var(--reading-gap); }

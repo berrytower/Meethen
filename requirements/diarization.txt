@@ -1,0 +1,3 @@
+# Legacy manual install. For the locked CPU stack, use: uv sync --extra diarization
+# This requirements-only path allows PyTorch to resolve its default platform build.
+pyannote-audio==4.0.7

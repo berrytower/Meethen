@@ -1,0 +1,28 @@
+.workspace-amendment.wb-upload-dialog {
+  width: min(640px, calc(100% - 24px)); max-height: calc(100dvh - 32px); overflow-wrap: anywhere;
+  color: var(--text); font-size: 16px; line-height: 1.6;
+}
+.workspace-amendment > * + * { margin-top: 16px; }
+.workspace-amendment h2:focus, .workspace-amendment h3:focus { outline: none; }
+.workspace-amendment .amend-source { background: var(--soft); padding: 12px 16px; border-radius: 8px; }
+.workspace-amendment .amend-source p { max-height: 20vh; overflow: auto; white-space: pre-wrap; }
+.workspace-amendment small { display: block; font-size: 14px; color: var(--muted); }
+.workspace-amendment .amend-source small { margin: 4px 0; }
+.workspace-amendment label { display: grid; min-width: 0; gap: 5px; }
+.workspace-amendment input, .workspace-amendment textarea, .workspace-amendment select {
+  min-width: 0; width: 100%; padding: 8px 10px; min-height: 44px; border: 1px solid var(--control);
+  background: var(--surface); color: var(--text); font: inherit;
+}
+.workspace-amendment textarea { resize: vertical; }
+.workspace-amendment .amend-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.workspace-amendment dl { margin-bottom: 0; }
+.workspace-amendment dl > div { display: grid; grid-template-columns: minmax(5em, auto) 1fr; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.workspace-amendment dt { color: var(--muted); }
+.workspace-amendment dd { margin: 0; white-space: pre-wrap; }
+.workspace-amendment dd strong { color: var(--accent); }
+.workspace-amendment .amend-tools { display: flex; flex-wrap: wrap; gap: 10px; }
+.workspace-amendment .wb-primary, .workspace-amendment .wb-secondary { white-space: normal; }
+@media (max-width: 520px) {
+  .workspace-amendment.wb-upload-dialog { padding: 16px; }
+  .workspace-amendment .amend-fields, .workspace-amendment dl > div { grid-template-columns: 1fr; gap: 6px; }
+}

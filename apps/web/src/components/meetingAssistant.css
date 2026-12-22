@@ -1,0 +1,51 @@
+@media screen {
+  .meeting-organize:has(> .meeting-assistant) > .meeting-tools,
+  .meeting-organize:has(> #meeting-minutes:not([hidden]) .mr-panel) > .meeting-assistant { visibility: hidden; }
+}
+.meeting-organize .meeting-assistant .assistant-empty {
+  flex: 1 0 92px; color: var(--muted); line-height: 1.75; padding-top: 10px;
+}
+.meeting-assistant .assistant-focus { margin-block-start: auto; }
+.meeting-assistant .assistant-focus .mr-actions { justify-content: space-between; }
+.meeting-assistant .mr-selection { margin: 0 0 4px; max-height: 15dvh; overflow: auto; overflow-wrap: anywhere; }
+.meeting-assistant .assistant-focus .local-review { max-height: 35dvh; overflow: auto; }
+.meeting-assistant .assistant-empty .wb-text-button { padding-inline: 0; text-align: start; }
+.meeting-assistant .mr-composer textarea {
+  min-width: 0; width: 100%; color: var(--text); background: var(--surface); font: inherit;
+}
+.meeting-assistant .assistant-info {
+  color: var(--muted); font-size: 14px; display: flex; flex-wrap: wrap; gap: 4px 12px;
+}
+.assistant-tokens { font-variant-numeric: tabular-nums; color: var(--muted); font-size: 14px; }
+.meeting-assistant .assistant-intent {
+  min-width: 0; min-height: 36px; color: var(--text); background: var(--surface);
+  border-radius: 6px; border: 1px solid var(--control); padding-inline: 6px; font-size: 15px;
+}
+.meeting-assistant .mr-composer { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+.meeting-assistant .mr-composer textarea { grid-column: 1 / -1; }
+.meeting-assistant .mr-composer > .draft-model { min-width: 0; }
+.meeting-assistant .mr-composer button.model-trigger { min-width: 0; padding-inline: 5px; }
+.meeting-assistant .mr-composer .model-popup button { min-width: 0; padding-inline: 6px; }
+.meeting-assistant .mr-composer .model-levels > div:last-child button { flex: 1 0 auto; }
+.meeting-assistant .mr-composer .draft-model button:focus-visible { outline-color: var(--accent); }
+.meeting-assistant .mr-composer .draft-model svg { display: block; }
+.meeting-assistant .assistant-consent, .meeting-assistant .assistant-extra {
+  padding-block: 8px; border-top: 1px solid var(--line); max-height: 36dvh; overflow: auto;
+}
+.meeting-organize .meeting-assistant .assistant-consent {
+  flex: 1 1 auto; max-height: none; min-height: 150px; line-height: 1.75; font-size: 16px;
+  border-top: none; overflow-wrap: anywhere; padding-inline: 8px; outline-offset: -2px;
+}
+.meeting-assistant .mr-options { gap: 4px 12px; justify-content: flex-start; }
+.meeting-assistant .draft-outbound[open] { margin-block-end: 6px; }
+.meeting-assistant .assistant-consent p { margin-top: 6px; white-space: pre-wrap; }
+.meeting-assistant .assistant-reset {
+  border-block: 1px solid var(--line); color: var(--muted); text-align: center; font-size: 14px; padding-block: 10px;
+}
+.meeting-assistant :is(ul, ol) { padding-inline-start: 1.5em; }
+.meeting-assistant .assistant-activity { font-size: 14px; color: var(--muted); }
+.meeting-assistant .assistant-activity summary { color: var(--muted); }
+.meeting-assistant .mr-context:not([open]) { flex: 1 1 120px; }
+.meeting-assistant .mr-context .mr-actions { border-top: 1px solid var(--line); }
+.meeting-assistant :is(select, button) { scroll-margin-block: 56px; }
+@media print { .meeting-assistant, .private-reminders { display: none; } }

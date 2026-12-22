@@ -1,0 +1,11 @@
+[extend]
+useDefault = true
+
+# scripts/check_contracts.py regenerates and verifies these SHA-256 prefixes in CI.
+[[allowlists]]
+description = "Generated schema and index fingerprints"
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = ['''(?:^|[/\\])tests[/\\]contracts\.json$''']
+regexTarget = "line"
+regexes = ['''^\s*"(?:keys\.[a-z_]+|schemas\.[a-zA-Z0-9_-]+\.(?:token|key|clearKey))": "[0-9a-f]{24}",?\s*$''']

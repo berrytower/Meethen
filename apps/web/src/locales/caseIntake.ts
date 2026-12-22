@@ -1,0 +1,32 @@
+export const intakeCopy = {
+  zh: {
+    heading: '把新紀錄加入案件', destination: '目的案件', choose: '選擇既有案件', records: '這次匯入的會議', already: '本案已有',
+    missing: '這場會議已無法開啟', nothing: '沒有可加入的會議。', pick: '從會議紀錄匯入', back: '回工作台', open: '開啟案件',
+    create: '以這批紀錄建立新案件', retry: '重試', loading: '讀取案件與紀錄中…', saving: '正在加入…',
+    file: (n: number) => '加入 ' + n + ' 場紀錄',
+    changed: '案件剛有變更。請更新名單，再確認要加入哪些紀錄。', refresh: '更新案件名單',
+    failure: '無法完成歸檔。這批已匯入的紀錄仍在會議清單，可從這裡重試。', noCase: '這個案件已無法開啟。請另選目的案件。',
+    count: (before: number, added: number) => '本案已收錄 ' + before + ' 場，本次新增 ' + added + ' 場。',
+    result: (n: number) => '已將所選的 ' + n + ' 場紀錄列入本案。',
+  },
+  cn: {
+    heading: '把新记录加入案件', destination: '目的案件', choose: '选择既有案件', records: '这次导入的会议', already: '本案已有',
+    missing: '这场会议已无法打开', nothing: '没有可加入的会议。', pick: '从会议记录导入', back: '回工作台', open: '打开案件',
+    create: '以这批记录创建新案件', retry: '重试', loading: '读取案件与记录中…', saving: '正在加入…',
+    file: (n: number) => '加入 ' + n + ' 场记录',
+    changed: '案件刚有变更。请更新名单，再确认要加入哪些记录。', refresh: '更新案件名单',
+    failure: '无法完成归档。这批已导入的记录仍在会议清单，可从这里重试。', noCase: '这个案件已无法打开。请另选目的案件。',
+    count: (before: number, added: number) => '本案已收录 ' + before + ' 场，本次添加 ' + added + ' 场。',
+    result: (n: number) => '已将所选的 ' + n + ' 场记录列入本案。',
+  },
+  en: {
+    heading: 'File incoming meeting records', destination: 'Destination case', choose: 'Choose an existing case', records: 'Imported meetings', already: 'Already in this case',
+    missing: 'Meeting unavailable', nothing: 'No meetings to file.', pick: 'Import meeting records', back: 'Back to desk', open: 'Open case',
+    create: 'Create a new case with these records', retry: 'Retry', loading: 'Loading case and meeting records…', saving: 'Filing…',
+    file: (n: number) => 'Add ' + n + (n === 1 ? ' meeting' : ' meetings'),
+    changed: 'This case changed. Refresh the list and review your selection.', refresh: 'Refresh case membership',
+    failure: 'Filing could not finish. Your imported meetings are in the archive and you can retry here.', noCase: 'This case is unavailable. Choose another destination.',
+    count: (before: number, added: number) => before + ' meetings in the case · ' + added + ' to add',
+    result: (n: number) => 'Filed ' + n + (n === 1 ? ' selected meeting.' : ' selected meetings.'),
+  },
+}

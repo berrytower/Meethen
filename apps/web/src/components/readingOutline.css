@@ -1,0 +1,36 @@
+.mr-links:has(.reading-outline) { position: sticky; top: 0; z-index: 2; overflow: visible; }
+.reading-outline { position: relative; margin-inline-start: auto; }
+.reading-outline summary {
+  display: flex; min-height: 32px; font-variant-numeric: tabular-nums; font-size: 13px; align-items: center;
+  justify-content: center; gap: 6px; padding: 4px 8px; border-radius: .5em; cursor: pointer;
+  color: var(--muted); list-style: none;
+}
+.reading-outline[open] summary, .reading-outline summary:hover { color: var(--accent); background: var(--active); }
+.reading-outline nav {
+  display: grid; position: absolute; right: 0; top: calc(100% + 4px); z-index: 5;
+  padding: 6px; border-radius: 12px; background: var(--surface); min-width: 170px; max-height: min(300px,55dvh);
+  overflow: auto; box-shadow: 0 8px 30px rgb(20 36 56 / .14); border: 1px solid var(--line);
+}
+.mr-links .reading-outline button { justify-content: flex-start; padding-inline: 14px; line-height: 1.5; }
+.mr-links .reading-outline button[aria-current=location] { color: var(--accent); background: var(--active); }
+.reading-progress {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-block: 2px;
+  background: var(--surface); color: var(--muted); position: sticky; top: 0; z-index: 2;
+  font-variant-numeric: tabular-nums; font-size: 14px; border-bottom: 1px solid var(--line);
+}
+.reading-progress select {
+  flex: 1; min-width: 0; max-width: 23rem; margin-right: auto; font: inherit; color: inherit;
+  background: var(--surface); height: 36px; padding-inline: 4px; border-radius: 6px; cursor: pointer;
+  border: 1px solid transparent; text-overflow: ellipsis;
+}
+.reading-progress select:hover { border-color: var(--line); color: var(--accent); }
+.reading-progress > span { flex-shrink: 0; }
+.reading-progress .wb-icon-button { height: 36px; width: 36px; }
+#meeting-transcript-panel:has(.reading-progress) .wb-utterance { scroll-margin-top: 62px; }
+.mr-links .reading-line, .reading-progress .reading-line { position: absolute; inset: auto 0 0; height: 2px; background: var(--accent); transform-origin: left; pointer-events: none; }
+.minutes-group[data-reading-section] { scroll-margin-top: 76px; }
+.minutes-group[data-reading-section] > h3:focus { outline-offset: 3px; }
+@media (max-width: 750px), (max-height: 500px) {
+  .mr-links:has(.reading-outline), .reading-progress { position: relative; }
+  .reading-outline nav { max-height: 42dvh; }
+}

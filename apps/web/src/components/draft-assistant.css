@@ -1,0 +1,155 @@
+.draft-rescue { margin:12px 0; color:var(--text); padding:8px 12px; background:var(--soft); border-left:3px solid var(--accent) }
+.draft-rescue summary { cursor:pointer; line-height:1.6; padding:10px 0 }
+.draft-rescue textarea { width:100%; padding:8px; font:inherit; box-sizing:border-box; border:1px solid var(--line) }
+.draft-assistant {
+  container-type: inline-size;
+  min-width: 0;
+  margin-block: 14px;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 16px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  scroll-margin-block: 76px;
+}
+.draft-assistant svg { flex: none; }
+.draft-assistant strong { font-weight: 600; }
+.draft-assistant button, .draft-assistant summary {
+  min-height: 44px;
+  line-height: 1.45;
+  white-space: normal;
+  text-align: start;
+  cursor: pointer;
+}
+.draft-assistant :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; scroll-margin-block: 76px; }
+.draft-assistant button:disabled { opacity: 1; cursor: default; color: var(--muted); }
+.draft-assistant .wb-primary:disabled { background: var(--active); border-color: var(--active); color: var(--muted); }
+.draft-assistant .da-toggle {
+  width: 100%;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border: 0;
+  background: var(--soft);
+  color: var(--accent);
+}
+.draft-assistant .da-toggle:hover { background: var(--active); }
+.da-toggle[aria-expanded=true] { border-end-start-radius: 0; border-end-end-radius: 0; }
+.da-toggle[aria-expanded=true] > svg:last-child { transform: rotate(180deg); }
+.da-toggle .da-ai { color: var(--accent); font-size: 17px; font-weight: 600; letter-spacing: .025em; }
+.draft-assistant :is(.da-result, .da-actions button, [role=alert], [role=status]) { scroll-margin-block: min(76px, 14dvh); }
+.draft-assistant :is([role=alert], .da-row, .da-actions, .da-account, .da-sources, .da-claim) > * {
+  min-width: 0; max-width: 100%; overflow-wrap: anywhere;
+}
+.draft-assistant .da-body > .da-error {
+  padding: 8px 12px; background: var(--warning-bg); border-inline-start: 3px solid currentColor;
+  font-size: 16px; line-height: 1.6;
+}
+.draft-assistant .da-error a { display: inline-flex; align-items: center; min-height: 44px; text-underline-offset: 4px; }
+.draft-assistant .da-body > [role=status] { line-height: 1.6; }
+.draft-assistant time { white-space: nowrap; }
+.draft-assistant .da-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 16px; }
+.draft-assistant p, .draft-assistant label { margin: 0; font-size: inherit; }
+.da-multiple { display:inline-block; margin-inline-start:10px; color:var(--warning); font-weight:500 }
+.draft-assistant .da-muted, .draft-assistant small { color: var(--muted); font-size: 14px; line-height: 1.55; font-weight: 400; }
+.da-prompt { display: grid; grid-template-columns: minmax(0, 1fr) minmax(142px, auto); gap: 12px; }
+.draft-assistant .da-body label { min-width: 0; display: grid; gap: 6px; align-content: start; font-weight: 500; }
+.draft-assistant .da-body :is(textarea, select) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 44px;
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--control);
+  background: var(--surface);
+  color: var(--text);
+  border-radius: 6px;
+  font: inherit;
+  font-weight: 400;
+  line-height: 1.6;
+}
+.draft-assistant .da-body textarea { resize: vertical; field-sizing: content; max-height: 42dvh; }
+.draft-assistant .da-body .da-draft { min-height: 8.8em; font-size: 17px; line-height: 1.75; }
+.draft-assistant .da-body :is(textarea, select):disabled { background: var(--soft); opacity: 1; }
+.da-row, .da-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; }
+.draft-assistant .da-body .draft-model select { width: auto; font-size: 16px; }
+.draft-assistant :is(.da-account, .da-follow) { display: grid; gap: 6px; grid-template-columns: minmax(0, 1fr); }
+.da-follow { border-top: 1px solid var(--line); padding-top: 16px; }
+.da-follow blockquote { margin: 8px 0; padding-inline-start: 12px; border-inline-start: 2px solid var(--control); }
+.da-follow .da-actions, .da-account .da-actions { justify-content: space-between; }
+.draft-assistant .da-result {
+  justify-self: end; width: fit-content; max-width: min(90%, 44rem);
+  padding: 8px 14px; background: var(--soft); color: var(--text); border-radius: 12px 12px 2px 12px;
+}
+.da-history > div { display: grid; gap: 6px; padding-block: 12px; border-bottom: 1px solid var(--line); }
+.draft-assistant .da-proof, .da-history { color: var(--text); font-size: 15px; }
+.draft-assistant :is(.da-proof, .da-history) > summary { color: var(--accent); font-weight: 500; }
+.da-account .wb-chatgpt-account { margin: 0; max-width: 100%; }
+.da-account p { text-wrap: pretty; }
+.da-account a.wb-text-button { display: inline-flex; align-items: center; min-height: 44px; text-underline-offset: 4px; }
+.draft-assistant .da-account .wb-secondary { white-space: normal; }
+.draft-assistant .da-toggle { scroll-margin-top: 76px; }
+.da-row { justify-content: space-between; }
+.da-row > strong { font-size: 15px; }
+.da-row > span { display: inline-flex; gap: 8px; align-items: center; }
+.da-row > span svg { animation: da-spin 1.2s linear infinite; }
+@keyframes da-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .da-row > span svg { animation: none; } }
+.draft-assistant .wb-text-button { color: var(--accent); }
+.draft-assistant .wb-text-button:hover { text-decoration: underline; text-underline-offset: 4px; }
+.da-sources {
+  max-height: min(38dvh, 360px);
+  overflow: auto;
+  margin-top: -8px;
+  border-block: 1px solid var(--line);
+  scrollbar-color: var(--control) var(--soft);
+}
+.draft-assistant .da-sources label { grid-template-columns: 20px minmax(0, 1fr); padding: 12px 6px; gap: 10px; cursor: pointer; font-weight: 400; }
+.da-sources label + label { border-top: 1px solid var(--line); }
+.da-sources label:hover, .da-sources label:focus-within { background: var(--soft); }
+.da-sources input[type=checkbox] { width: 19px; height: 19px; margin: 2px 0 0; accent-color: var(--accent); cursor: pointer; }
+.da-sources small { display: block; margin-bottom: 3px; }
+.da-sources label:has(:checked) small { color: var(--accent); font-weight: 500; }
+.draft-assistant .da-text { display: block; white-space: pre-wrap; line-height: 1.7; }
+.draft-assistant .da-sources .da-text { margin-top:5px }
+.draft-assistant .da-sources small { line-height:1.5 }
+.draft-assistant .da-sources label:has(:checked) { background:var(--soft); }
+.draft-assistant .da-sources label:is(:hover,:focus-within) { background:var(--soft) }
+.da-evidence { padding-top: 4px; }
+.da-evidence > p { margin: 2px 0 8px; }
+.da-claim { border-top: 1px solid var(--line); }
+.da-claim:last-child { border-bottom: 1px solid var(--line); }
+.draft-assistant summary { padding: 10px 2px; line-height: 1.65; }
+.draft-assistant summary::marker, .da-fact { color: var(--accent); }
+.draft-assistant summary:hover { background: var(--soft); }
+.da-claim strong { margin-inline-end: 4px; font-size: 15px; }
+.da-claim .da-caution { color: var(--warning); }
+.da-claim blockquote {
+  margin: 0 0 12px;
+  border-inline-start: 2px solid var(--control);
+  padding-inline-start: 12px;
+}
+.da-claim a { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; min-height: 44px; font-size: 15px; color: var(--accent); text-underline-offset: 4px; }
+.da-claim a > span { min-width: 0; }
+.draft-assistant [role=alert] { color: var(--danger); }
+@container (max-width: 510px) {
+  .draft-assistant .da-toggle { padding: 10px 12px; gap: 8px; }
+  .draft-assistant .da-body { padding: 12px; gap: 10px; }
+  .da-prompt { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .draft-assistant .da-prompt label:last-child { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 10px; }
+  .da-actions { gap: 6px 10px; }
+  .da-actions :is(.wb-primary, .wb-secondary) { padding-inline: 10px; }
+  .da-follow .wb-primary, .da-account .wb-primary { width: 100%; justify-content: center; }
+  .draft-assistant .da-sources label { padding-inline: 4px; gap: 8px; }
+  .da-row { gap: 0 10px; }
+}
+@container (max-width: 280px) {
+  .draft-assistant .da-prompt label:last-child { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .da-actions :is(.wb-primary, .wb-secondary) { width: 100%; justify-content: center; text-align: center; }
+}

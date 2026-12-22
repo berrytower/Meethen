@@ -1,0 +1,83 @@
+.draft-model {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .4rem .75rem;
+  min-width: 0;
+  color: var(--muted, #53665f);
+  font-size: .875rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.model-trigger, .model-popup button {
+  border: none; background: none; border-radius: 7px; min-height: 36px; padding: 5px 8px;
+  display: inline-flex; align-items: center; gap: 6px; color: var(--text); font: inherit; cursor: pointer;
+  line-height: 1.4; text-align: start;
+}
+button.model-trigger {
+  min-width: 0; max-width: 100%; font-size: 15px; font-weight: 500; white-space: nowrap;
+}
+.model-trigger bdi { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.model-trigger :is(span,svg) { color: var(--muted); flex: none; }
+button.model-trigger[aria-expanded=true], button.model-trigger:hover:enabled,
+.model-popup button:hover:enabled, .model-popup button[aria-checked=true] {
+  color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+}
+.model-trigger[aria-expanded=true] span { color: var(--accent); }
+.model-popup[popover] {
+  position: fixed; margin: 0; inset: auto; box-sizing: border-box; padding: 8px 12px;
+  width: min(332px,calc(100vw - 20px)); max-height: calc(100dvh - 20px);
+  border: 1px solid var(--line); border-radius: 13px; box-shadow: 0 10px 36px #0003; z-index: 100;
+  background: var(--surface); color: var(--text); overflow: auto; overscroll-behavior: contain;
+  font-size: 15px; line-height: 1.55; overflow-wrap: anywhere; text-align: start; white-space: normal;
+}
+.model-popup .model-switch, .model-popup .model-item, .model-levels > div {
+  display: flex; align-items: center; justify-content: space-between; width: 100%; min-width: 0;
+}
+.model-popup .model-switch span { display: flex; align-items: center; flex: none; color: var(--muted); font-size: 14px; }
+.model-popup .model-item { min-height: 46px; font-weight: 500; }
+.model-popup .model-item small { display: block; color: var(--muted); font-size: 14px; }
+.model-popup .model-item[aria-pressed=true], .model-popup .model-reset { color: var(--accent); }
+.model-popup svg { flex: none; }
+.model-list { max-height: min(22rem, 45dvh); overflow: auto; overscroll-behavior: contain; }
+.model-levels { padding-block: 6px; border-block: 1px solid var(--line); }
+.model-levels > div { flex-wrap: wrap; gap: 3px; }
+.model-levels > div:first-child { padding-inline-start: 8px; color: var(--muted); }
+.model-popup .model-levels button { justify-content: center; font-size: 14px; padding-inline: 6px; }
+.model-levels > div:last-child button { flex: 1 0 auto; }
+.model-popup .model-levels > div:last-child:has(:nth-child(5)) { gap: 1px; }
+.model-popup .model-levels > div:last-child:has(:nth-child(5)) button { padding-inline: 4px; }
+.model-levels button[aria-checked=true] { font-weight: 650; }
+.model-popup .model-destination, .model-popup .draft-outbound { padding: 5px 8px; color: var(--muted); font-size: 14px; }
+.model-popup .draft-outbound summary { color: var(--text); cursor: pointer; }
+.model-popup .draft-outbound p { margin-block: 6px; }
+.model-popup :is(button,summary):focus-visible, button.model-trigger:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: -2px;
+}
+@media (pointer: coarse) {
+  .model-popup button, button.model-trigger { min-height: 44px; }
+}
+.draft-model-label { font-weight: 500; color: var(--text); }
+.model-notice { color: var(--muted); font-size: 14px; overflow-wrap: anywhere; }
+.draft-model select {
+  width: auto;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 40px;
+  padding: .4rem .6rem;
+  font: inherit;
+  font-weight: 600;
+  color: var(--text, #1c3933);
+  border: 1px solid var(--wb-line, #b7c9c2);
+  background: var(--surface, white);
+  border-radius: .55rem;
+  cursor: pointer;
+}
+.draft-model select:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.draft-outbound { min-width: 0; max-width: 100%; }
+.draft-outbound summary { cursor: pointer; }
+.draft-outbound[open] { flex-basis: 100%; }
+.draft-outbound > div { max-height: 12rem; overflow: auto; white-space: pre-wrap; }
+
+.task-language { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; padding-block: 6px; font-size: .875rem; }
+.task-language select { min-width: 0; max-width: 100%; flex: 1 1 10rem; font: inherit; color: inherit; background-color: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 5px; }

@@ -1,0 +1,56 @@
+/* Keep the action at the same edge while its label and the live text change. */
+.meethen-live { display: grid; align-content: start; gap: 6px; }
+.meethen-live-sections {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 0 16px; min-height: 45px;
+  font-size: 15px; color: var(--muted); border-bottom: 1px solid var(--line);
+}
+.meethen-live-sections button {
+  padding: 4px; min-height: 44px; min-width: 44px; border: 0; background: transparent;
+  font-size: inherit; color: var(--accent); font-weight: 600;
+}
+.meethen-live-sections button:disabled { color: var(--muted); opacity: 1; font-weight: 400; }
+.meethen-live-sections button:not(:disabled):hover { text-decoration: underline; text-underline-offset: 4px; }
+.meethen-live .minutes-group h3 { scroll-margin-block-start: 64px; }
+@media (min-height: 550px) {
+  .meethen-live-sections:not(:lang(en)) { position: sticky; top: 0; z-index: 2; background: var(--surface); }
+}
+.meethen-live .minutes-group:first-child { border-top: 0; }
+.meethen-live-state { justify-content: space-between; flex-wrap: nowrap; }
+.meethen-live-state button { flex: none; }
+.meethen-live-state p { display: inline-flex; align-items: center; gap: 12px; color: var(--muted); }
+.meethen-live .mr-text { cursor: text; white-space: pre-wrap; }
+.meethen-live .minutes-group:not(:first-child) .mr-text { padding-inline-end: 50px; min-height: 44px; }
+.meethen-pulse {
+  display: inline-block; position: relative; width: 26px; height: 18px; flex: none;
+  background: radial-gradient(circle, var(--accent) 2px, transparent 2.7px) center/9px 100% repeat-x;
+}
+.meethen-pulse::after {
+  content: ''; position: absolute; top: 6px; left: 1px;
+  width: 6px; height: 6px; border-radius: 50%; background: var(--accent);
+}
+.meethen-caret, .ai-markdown[data-writing] > p:last-child::after {
+  content: '';
+  display: inline-block; width: 2px; height: 1em; margin: 0 -4px 0 2px;
+  vertical-align: -.1em; background: var(--accent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .meethen-pulse::after { animation: meethen-signal 950ms ease-in-out infinite alternate; }
+  .meethen-caret, .ai-markdown[data-writing] > p:last-child::after { animation: meethen-typing 820ms ease-in-out infinite alternate; }
+  .meethen-live .minutes-group, .conversation-log [data-sending], .meethen-live-state, .mr-panel {
+    animation: meethen-open 170ms cubic-bezier(.2,.75,.2,1) both;
+  }
+  .meeting-organize :is(.wb-primary,.wb-secondary,.wb-text-button,.mr-toolbar button) {
+    transition: transform 130ms cubic-bezier(.2,.75,.2,1), background-color 130ms ease, color 130ms ease;
+  }
+  .meeting-organize :is(.wb-primary,.wb-secondary,.wb-text-button,.mr-toolbar button):active:not(:disabled) {
+    transform: translateY(1px) scale(.98); transition-duration: 55ms;
+  }
+}
+@keyframes meethen-signal {
+  0%, 100% { opacity: .55; transform: translateX(0) scale(.95); }
+  25% { opacity: 1; transform: translateX(9px) scale(1.35); }
+  50% { opacity: .6; transform: translateX(18px) scale(1); }
+  75% { opacity: 1; transform: translateX(9px) scale(1.35); }
+}
+@keyframes meethen-typing { from { opacity: .95; } to { opacity: .3; } }
+@keyframes meethen-open { from { opacity: .4; transform: translateY(3px); } to { opacity: 1; transform: none; } }

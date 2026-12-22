@@ -1,0 +1,7 @@
+.passage-context { margin-block: .35rem .65rem; color: var(--text); font-size: .88rem; }
+.passage-context > summary { cursor: pointer; width: fit-content; padding-block: .35rem; text-decoration: underline; text-underline-offset: .2rem; }
+.passage-context > div { padding: .25rem 1rem; border-inline-start: 2px solid var(--line); }
+.passage-context-group > span { font-weight: 650; }
+.passage-context-group article { margin: .65rem 0 1rem; padding: 0; border: 0; }
+.passage-context-group article > a { display: inline; font-size: .85rem; text-decoration: underline; }
+.passage-context-group article > p { white-space: pre-line; margin-block: .25rem; line-height: 1.65; overflow-wrap: anywhere; }

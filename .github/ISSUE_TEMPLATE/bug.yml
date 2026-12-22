@@ -1,0 +1,37 @@
+name: Bug report
+description: Describe a Meethen issue with a synthetic example. Report security issues privately.
+title: "[bug] "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For private reports, check SECURITY.md in the repository root.
+        Use fictional meetings here. Leave out recordings, transcripts, account details and keys.
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Reproduction steps
+      description: Give the starting page, actions and what remained after reopening. Use synthetic or redacted inputs only.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Expected and actual result
+      description: What was missing or changed? Describe the source, draft, saved work or shared copy separately where relevant.
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Include the app version, OS, browser and workspace mode. Include GPU, driver, vLLM or model details only when relevant. Redact sensitive data.
+    validations:
+      required: true

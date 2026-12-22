@@ -1,0 +1,15 @@
+.private-reminders { margin-block: 8px; overflow-wrap: anywhere; }
+.private-reminders :is(.reminder-tools, .reminder-row, form) {
+  display: flex; align-items: center; gap: 4px 16px; flex-wrap: wrap; padding-block: 6px;
+}
+.private-reminders .reminder-row { border-bottom: 1px solid var(--line); }
+.private-reminders .reminder-row div { flex: 1 1 18rem; min-width: 0; }
+.private-reminders form { align-items: end; }
+.private-reminders label { display: grid; gap: 4px; flex: 1 1 15rem; min-width: 0; }
+.private-reminders input {
+  border: 1px solid var(--control); border-radius: 6px; padding: 8px; min-width: 0;
+  color: var(--text); background: var(--surface); font: inherit; min-height: 44px;
+}
+.private-reminders .wb-text-button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--accent); }
+.private-reminders :is(time, [role=status]) { font-size: 14px; color: var(--muted); margin-inline-end: 12px; }
+.private-reminders [role=alert], .private-reminders strong { color: var(--danger); }

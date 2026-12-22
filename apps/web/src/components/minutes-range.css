@@ -1,0 +1,30 @@
+.minutes-scope{display:grid;gap:10px;min-width:0}
+.minutes-scope .minutes-setup{justify-content:space-between;gap:6px 10px;align-items:center}
+.minutes-scope .scope-label{font-size:15px;color:var(--muted)}
+.minutes-scope .scope-label.partial{color:var(--accent);font-weight:600}
+.minutes-scope .begin-minutes{width:100%;min-height:44px;font-weight:600}
+.minutes-scope>.wb-text-button{justify-self:start}
+.minutes-scope .minutes-range-source{border-block-start:1px solid var(--line);padding-block-start:6px}
+.minutes-range-source .more-options{width:100%;justify-content:flex-start;gap:8px;color:var(--muted)}
+.more-options svg:last-child{margin-inline-start:auto}
+.more-options[aria-expanded=true] svg:last-child{transform:rotate(180deg)}
+.check-first,.scope-edit{border:0;padding:0;margin:0;min-width:0;display:grid;gap:6px}
+.check-first small{color:var(--muted)}
+.check-first label,.minutes-extend{display:flex;gap:8px;align-items:center;min-height:36px;font-size:15px}
+.check-first input,.minutes-extend input{width:17px;height:17px;flex:none;accent-color:var(--accent)}
+.scope-edit .minutes-range{gap:12px;flex-wrap:nowrap}
+.scope-edit .minutes-range label{flex:1 1 auto;min-width:0}
+.scope-edit .minutes-range input{width:100%;padding:7px}
+.scope-confirm{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.minutes-range-source .minutes-sources{min-width:0}
+.minutes-sources small{color:var(--muted)}
+.meeting-organize .meeting-tools .collapse-minutes{flex:1 0 100%;justify-content:space-between;flex-direction:row-reverse;font-size:18px;font-weight:600;color:var(--text);padding-inline:0}
+.meeting-organize .minutes-panel>h2.sr-only{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;margin:0}
+.meeting-organize .minutes-scope .minutes-setup .draft-model{flex:0 1 auto;min-width:0;width:auto;max-width:100%;margin-inline-start:auto}
+@media screen and (min-width:1180px) {
+  .meeting-organize .meeting-tools:has(.collapse-minutes){column-gap:10px}
+  .meeting-organize .meeting-tools:has(.collapse-minutes)>button:not(.collapse-minutes){padding-inline:3px}
+}
+.minutes-checkpoint{display:flex;align-items:center;gap:4px 16px;flex-wrap:wrap;padding:8px 12px;background:var(--soft);border-radius:8px}
+.minutes-checkpoint button.wb-text-button{font-weight:600;color:var(--accent);padding:6px 0}
+.minutes-checkpoint small,.minutes-checkpoint span{color:var(--muted);font-size:.9rem}

@@ -1,0 +1,30 @@
+.comparison-ai {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  padding-block: 14px;
+  border-block: 1px solid var(--line);
+}
+.comparison-ai .local-quotes label, .comparison-ai .minutes-actions label {
+  display: flex;
+  gap: 10px;
+  cursor: pointer;
+  align-items: flex-start;
+}
+.comparison-ai input[type=checkbox] { width: 18px; height: 18px; flex: none; margin-top: 3px; }
+.comparison-ai .local-quotes span, .comparison-ai blockquote .minutes-note { display: block; }
+.comparison-ai .local-quotes span, .comparison-turn > p { white-space: pre-wrap; overflow-wrap: anywhere; }
+.comparison-ai textarea { display: block; resize: vertical; margin-top: 4px; }
+.comparison-history { min-height: 44px; }
+.comparison-history .comparison-clear svg { display: none; }
+@media (min-width: 1180px) {
+  .meeting-tools .comparison-ai .conversation-log { height: clamp(142px, 27dvh, 312px); }
+  .meeting-tools .comparison-history { gap: 4px 6px; flex-wrap: nowrap; font-size: 14px; }
+  .meeting-tools .comparison-history label { align-items: center; gap: 6px; margin-inline-end: auto; }
+  .meeting-tools .comparison-history input[type=checkbox] { margin: 0; min-height: 18px; }
+  .meeting-tools .comparison-clear svg { display: block; }
+  .meeting-tools .comparison-clear span { display: none; }
+  .meeting-tools .comparison-history button { font-size: 14px; padding-inline: 0; min-width: 44px; }
+}
+.comparison-turn { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; gap: 6px; padding-block: 10px; border-bottom: 1px solid var(--line); }
+.comparison-turn > details blockquote { margin: 8px 0; padding-inline-start: 12px; border-inline-start: 2px solid var(--line); }

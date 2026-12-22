@@ -1,0 +1,56 @@
+[
+  {
+    "title": "Store pickup pilot",
+    "meeting_date": "2026-05-06",
+    "kind": "transcript",
+    "passages": [
+      {
+        "speaker": "Operations",
+        "text": "Online ordering and in-store pickup passed our tests. Which stores should run the pilot?"
+      },
+      {
+        "speaker": "Store manager",
+        "text": "Banqiao and Xindian have pickup areas ready. The other stores are still adjusting their layouts."
+      },
+      {
+        "speaker": "Chair",
+        "text": "We approve the pilot at two stores, Banqiao and Xindian. We’ll decide on other stores after the review."
+      },
+      {
+        "speaker": "Operations",
+        "text": "We can set a start date once both stores confirm their shifts."
+      }
+    ]
+  },
+  {
+    "title": "Pickup progress review",
+    "meeting_date": "2026-05-13",
+    "kind": "transcript",
+    "passages": [
+      {
+        "speaker": "Chair",
+        "text": "Last week we approved two stores for the pilot. How are preparations going?"
+      },
+      {
+        "speaker": "Operations",
+        "text": "Both stores have the pickup checklist. They’re still working on the shift schedule."
+      },
+      {
+        "speaker": "Sales",
+        "text": "Customers at other stores have asked about pickup. I propose expanding the pilot nationwide."
+      },
+      {
+        "speaker": "Store manager",
+        "text": "Only two people work the evening shift. We may need a third to cover pickups."
+      },
+      {
+        "speaker": "Chair",
+        "text": "We won’t vote on expanding the pilot today. Sales, please bring a cost estimate to our next meeting."
+      },
+      {
+        "speaker": "Sales",
+        "text": "I’ll list staffing and equipment costs separately."
+      }
+    ]
+  }
+]

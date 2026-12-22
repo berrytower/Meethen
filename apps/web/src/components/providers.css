@@ -1,0 +1,40 @@
+.pm{display:grid;gap:18px;margin:18px 0;min-width:0;container-type:inline-size}
+.pm section{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:clamp(16px,2vw,28px);display:grid;gap:14px;min-width:0;scroll-margin:18px;overflow-wrap:anywhere}
+.pm h2,.pm h3,.pm p{margin:0}
+.pm h3{font-size:17px;font-weight:600}
+.pm .pm-subscription .wb-chatgpt-account{display:flex;flex-wrap:wrap;align-items:center;margin:0;gap:10px}
+.pm .pm-subscription [role=status]{padding:0;background:none;color:var(--muted)}
+.pm .pm-line>div{min-width:0}
+.pm .pm-local{display:grid;gap:14px;min-width:0}
+.pm button.pm-disclosure{display:flex;align-items:center;gap:6px;border:0;padding-inline:0;font:inherit;color:inherit}
+.pm h2{display:flex;align-items:center;gap:10px;font-size:20px}
+.pm small,.pm p{color:var(--muted);display:block;line-height:1.65;font-size:15px}
+.pm :is(.pm-line,.pm-actions,.pm-row){display:flex;flex-wrap:wrap;align-items:center;gap:9px}
+.pm .pm-line{justify-content:space-between}
+.pm .pm-item{border-top:1px solid var(--line);padding-top:14px}
+.pm .pm-item>div:first-child{flex:1 1 15rem;min-width:0}
+.pm :is(.pm-editor,.pm-grid,.pm-stats){display:grid;gap:14px;align-items:center}
+.pm .pm-editor{padding:18px;background:var(--soft);border-radius:8px;margin-top:8px}
+.pm .pm-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr))}
+.pm .pm-stats{grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr))}
+.pm progress{width:100%;height:9px;accent-color:var(--accent)}
+.pm summary,.pm button{cursor:pointer;color:var(--accent)}
+.pm summary{min-height:32px;padding-block:4px}
+.pm-group[open]>:not(summary){margin-top:12px}
+.pm :is(button,input:not([type=checkbox]),select){border-radius:7px;background:var(--surface);border:1px solid var(--control);padding:6px 12px;font-size:16px;min-height:38px;max-width:100%}
+.pm :is(input:not([type=checkbox]),select){color:var(--text);width:100%;font:inherit;font-size:16px;display:block}
+.pm .pm-row>:is(input,select){flex:1 1 135px}
+.pm .pm-grid label,.pm label{min-width:0;font-size:15px}
+.pm label input[type=checkbox]{accent-color:var(--accent);margin-inline-end:8px}
+.pm button:hover,.pm a:hover{border-color:var(--accent);background:var(--soft)}
+.pm button.pm-primary{background:var(--accent);color:var(--on-accent,#fff)}
+.pm button:disabled{cursor:default;opacity:.55}
+.pm .pm-wsl-dialog{margin:auto;width:min(520px,calc(100% - 32px));overflow-wrap:anywhere}
+.pm .pm-wsl-dialog p,.pm .pm-wsl-dialog label{display:block;margin-top:16px;line-height:1.6}
+.pm .pm-wsl-dialog label{font-weight:600}
+.pm .pm-wsl-dialog small{padding-inline-start:22px}
+.pm .pm-wsl-dialog button.wb-permanent-delete{background:var(--danger);color:var(--surface);border-color:var(--danger)}
+.pm a,.pm [role=status]{color:var(--accent)}
+.pm [role=alert]{color:var(--danger)}
+.pm [role=status],.pm [role=alert]{padding:9px 12px;background:var(--soft);border-radius:6px}
+@container(max-width:500px){.pm .pm-line{align-items:stretch;flex-direction:column}.pm .pm-item>div:first-child{flex:auto}.pm section{padding:12px}}

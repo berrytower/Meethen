@@ -1,0 +1,25 @@
+.meeting-intake { max-width: min(32rem, calc(100vw - 2rem)); }
+.intake-drop {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: .55rem;
+  margin-top: 1.25rem;
+  padding: 1.5rem 1rem;
+  text-align: center;
+  color: var(--text);
+  background: var(--soft);
+  border: 1px dashed var(--control);
+  border-radius: .55rem;
+  cursor: pointer;
+}
+.intake-drop > svg { color: var(--accent); }
+.intake-drop strong { font-size: 1.1rem; }
+.intake-drop span { font-size: .9rem; color: var(--muted); }
+.intake-drop input { position: absolute; inset: 0; margin: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.intake-drop:is(:focus-within, .is-dragging) { outline: 2px solid var(--accent); outline-offset: 3px; }
+.intake-paste { margin-top: .7rem; }
+.wb-file-field.intake-selected-file { position: relative; display: flex; flex-direction: row; flex-wrap: wrap; padding: .8rem 1rem; cursor: pointer; }
+.intake-selected-file > strong { flex: 1; text-align: start; }
+.intake-selected-file input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.intake-selected-file:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }

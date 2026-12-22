@@ -1,0 +1,12 @@
+ARG VLLM_VERSION=0.26.0
+FROM vllm/vllm-openai:v${VLLM_VERSION}
+ARG VLLM_VERSION
+RUN uv pip install --system "vllm[audio]==${VLLM_VERSION}"
+
+# Runtime-only backport of upstream Apache-2.0 commit
+# ad5d29db702ce5bce78d9d3b2da1a76eab72e9c2 (vllm-project/vllm#50210).
+# v0.26 contains the text model class but omits its registry and hybrid hooks.
+COPY qwen-text-v0.26.patch /tmp/qwen-text.patch
+RUN cd /usr/local/lib/python3.12/dist-packages \
+    && patch --batch --forward --fuzz=0 -p1 < /tmp/qwen-text.patch \
+    && python3 -m compileall -q vllm/model_executor/models vllm/transformers_utils/config.py

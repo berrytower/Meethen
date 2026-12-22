@@ -1,0 +1,33 @@
+.desk-page { container-type:inline-size; overflow-wrap:anywhere }
+.desk-page .wb-title-row { flex-wrap:wrap; align-items:center; gap:4px 18px }
+.desk-page .wb-search { margin:18px 0 6px; background:var(--soft); border-color:var(--control); border-radius:10px; padding-inline:4px 12px }
+.desk-page .wb-search select {
+  border:0; padding-inline:10px; min-height:44px; background:transparent; cursor:pointer;
+  color:var(--accent); font-size:16px; font-weight:500;
+}
+.desk-page .wb-search select:is(:focus-visible,:hover) { background:var(--active); outline-offset:-2px }
+.desk-page .wb-search > svg { margin-left:2px }
+.desk-page .wb-search:has(button) { padding-right:2px }
+.desk-page .wb-search:focus-within { background:var(--surface) }
+.desk-page .wb-search button { width:44px; height:44px; flex-shrink:0 }
+.desk-page .wb-search:focus-within { outline:2px solid var(--accent); outline-offset:2px }
+.desk-page .wb-search input:focus { outline:none }
+.desk-page .wb-search input::-webkit-search-cancel-button { display:none }
+.desk-page :is(button,a,summary,h2):focus-visible { outline:2px solid var(--accent); outline-offset:3px }
+.desk-page .wb-text-button { min-height:44px }
+.desk-page .continue-reading-link small { font-size:14px }
+.desk-page .desk-matches { margin-top:16px }
+.desk-page .desk-matches .case-row { align-items:flex-start }
+.desk-page .desk-matches .case-row > svg { margin-top:6px }
+.desk-page .desk-matches .case-list small { margin-bottom:4px }
+
+.desk-page .case-list li:is(:hover,:focus-within) { background:var(--soft) }
+@container (max-width:515px) {
+  .desk-page .wb-title-row h1 { font-size:25px }
+  .desk-page .wb-search { margin-top:12px; min-height:46px; padding:0 10px 0 4px; gap:8px }
+  .desk-page .wb-search select { padding-inline:6px }
+  .desk-page .wb-search input { height:44px }
+}
+@container (max-width:335px) {
+  .desk-page .wb-search > svg { display:none }
+}

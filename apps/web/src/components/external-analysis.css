@@ -1,0 +1,13 @@
+.wb-processing-state > .wb-upload-fields { width: 100%; }
+.wb-upload-fields .wb-field-help { overflow-wrap: anywhere; }
+.external-analysis { margin-block: 16px; min-width: 0; overflow-wrap: anywhere; }
+.external-analysis section { margin-top: 12px; padding: clamp(12px, 3vw, 24px); background: var(--soft); color: var(--text); border-radius: 8px; line-height: 1.7; }
+.external-analysis section > p { margin-block: 12px; }
+.external-analysis ol { list-style: none; max-height: min(46vh, 480px); margin: 10px 0; padding: 0 14px; overflow-y: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; }
+.external-analysis li { padding: 14px 0; font-size: 14px; color: var(--muted); }
+.external-analysis li + li { border-top: 1px solid var(--line); }
+.external-analysis li p, .external-analysis li strong { white-space: pre-wrap; font-size: 16px; color: var(--text); }
+.external-analysis li p { margin: 6px 0 0; line-height: 1.85; }
+.external-analysis button { white-space: normal; height: auto; min-height: 44px; }
+.external-pages { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.external-pages span { margin-inline-end: auto; font-size: 14px; }

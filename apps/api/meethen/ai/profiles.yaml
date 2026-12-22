@@ -1,0 +1,115 @@
+# First matching deployment and model wins. Use real model IDs, not display aliases.
+# Context is a conservative operating budget. Managed deployments also honor
+# the workspace limit. Unknown models use basic text without tools or effort.
+# Put a specific entry first to opt in an independently verified deployment.
+# - sources: [compatible]
+#   models: [my-model]
+#   context: 32768
+#   audio: true  # Only for a verified WAV input + structured JSON endpoint.
+#   tools: true
+#   parallel: false
+#   thinking: [low, medium, high]
+#   parameters: {temperature: 0.4, top_p: 0.9, max_tokens: 2048}
+#   prompts:
+#     assistant: {append: my-assistant.md}
+#     minutes: {override: my-minutes.md}
+# Markdown references stay in prompts/. Overrides replace only task guidance.
+# Subscription catalogs can narrow or replace these fixed effort choices.
+# https://developers.openai.com/api/docs/guides/deployment-checklist
+- sources: [openai, subscription]
+  models: ['gpt-5.2-pro', 'gpt-5.4-pro', 'gpt-5.5-pro',
+           'gpt-5.2-pro-20??-??-??', 'gpt-5.4-pro-20??-??-??', 'gpt-5.5-pro-20??-??-??']
+  context: 32768
+  thinking: [medium, high, xhigh]
+- sources: [openai, subscription]
+  models: ['*-chat*', '*-pro*', '*-search*', '*-deep-research*']
+  context: 32768
+# The subscription transport does not accept audio input. Keep this API-key only.
+- sources: [openai]
+  models: ['gpt-6.3-astra']
+  context: 128000
+  audio: true
+  tools: true
+  parallel: true
+  thinking: [low, medium, high, xhigh, max]
+- &responses
+  sources: [openai, subscription]
+  models: ['gpt-6.3-astra', 'gpt-6.2-astra', 'gpt-6.2-sol']
+  context: 128000
+  tools: true
+  parallel: true
+  thinking: [low, medium, high, xhigh, max]
+- <<: *responses
+  models: ['gpt-6.1-terra', 'gpt-6-luna']
+  thinking: [none, low, medium, high, xhigh, max]
+- <<: *responses
+  models: ['gpt-5.2-codex', 'gpt-5.3-codex']
+  thinking: [low, medium, high, xhigh]
+- <<: *responses
+  models: ['gpt-5.2', 'gpt-5.4', 'gpt-5.4-mini', 'gpt-5.4-nano', 'gpt-5.5',
+           'gpt-5.2-20??-??-??', 'gpt-5.4-20??-??-??', 'gpt-5.4-mini-20??-??-??',
+           'gpt-5.4-nano-20??-??-??', 'gpt-5.5-20??-??-??']
+  thinking: [none, low, medium, high, xhigh]
+- <<: *responses
+  models: ['gpt-5.1', 'gpt-5.1-20??-??-??']
+  thinking: [none, low, medium, high]
+- <<: *responses
+  models: ['gpt-5', 'gpt-5-mini', 'gpt-5-nano',
+           'gpt-5-20??-??-??', 'gpt-5-mini-20??-??-??', 'gpt-5-nano-20??-??-??']
+  thinking: [minimal, low, medium, high]
+- <<: *responses
+  models: ['o3*', 'o4-mini*']
+  thinking: [low, medium, high]
+- sources: [openai, subscription]
+  models: ['gpt-4o*', 'gpt-4.1*', 'gpt-5*', 'gpt-6*']
+  context: 128000
+  tools: true
+  parallel: true
+# https://platform.claude.com/docs/en/build-with-claude/effort
+- &claude
+  sources: [anthropic]
+  models: ['claude-opus-4-7*', 'claude-opus-4-8*', 'claude-opus-5*',
+           'claude-sonnet-5*', 'claude-haiku-5*']
+  context: 128000
+  tools: true
+  parallel: true
+  thinking: [low, medium, high, xhigh, max]
+- <<: *claude
+  models: ['claude-opus-4-6*', 'claude-sonnet-4-6*']
+  thinking: [low, medium, high, max]
+- <<: *claude
+  models: ['claude-opus-4-5*']
+  thinking: [low, medium, high]
+- sources: [anthropic]
+  models: ['claude-sonnet-4*', 'claude-haiku-4*', 'claude-opus-4*', 'claude-3-5*']
+  context: 128000
+  tools: true
+  parallel: true
+# https://ai.google.dev/gemini-api/docs/thinking
+- sources: [gemini]
+  models: ['*image*', '*audio*']
+- sources: [gemini]
+  models: ['gemini-3-flash*', 'gemini-3.1-flash-lite*', 'gemini-3.5-flash-lite*', 'gemini-3.6-flash*']
+  context: 128000
+  tools: true
+  parallel: true
+  thinking: [minimal, low, medium, high]
+- sources: [gemini]
+  models: ['gemini-3-pro*']
+  context: 128000
+  tools: true
+  parallel: true
+  thinking: [low, high]
+- sources: [gemini]
+  models: ['gemini-2.5-*', 'gemini-3*', 'gemini-4*']
+  context: 128000
+  tools: true
+  parallel: true
+  thinking: [low, medium, high]
+- sources: [managed, vllm]
+  models: ['Qwen/Qwen3-0.6B', 'Qwen/Qwen3-1.7B', 'Qwen/Qwen3-4B', 'Qwen/Qwen3-8B',
+           'Qwen/Qwen3-14B', 'Qwen/Qwen3-32B', 'Qwen/Qwen3-30B-A3B',
+           'Qwen/Qwen3.5-0.8B', 'Qwen/Qwen3.5-2B', 'Qwen/Qwen3.5-4B', 'Qwen/Qwen3.5-9B',
+           'Qwen/Qwen3.5-27B', 'Qwen/Qwen3.5-35B-A3B']
+  context: 32768
+  thinking: ['off', 'on']

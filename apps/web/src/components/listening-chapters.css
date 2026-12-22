@@ -1,0 +1,66 @@
+.listening-chapters {
+  margin-top: 12px;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+.listening-chapters > header, .chapter-line, .chapter-actions, .chapter-share {
+  display: flex;
+  gap: 8px 14px;
+  align-items: center;
+}
+.listening-chapters > header, .chapter-line { justify-content: space-between; }
+.listening-chapters > header { flex-wrap: wrap; }
+.listening-chapters h2, .listening-chapters p, .listening-chapters ol { margin: 0; }
+.listening-chapters h2 > button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 4px 0;
+  background: none;
+  border: 0;
+  color: var(--text);
+  font-size: 18px;
+  font-weight: 600;
+}
+.listening-chapters h2 > button[aria-expanded="false"] svg { transform: rotate(-90deg); }
+.listening-chapters ol { padding: 0; list-style: none; }
+.listening-chapters li { padding: 6px 0; border-bottom: 1px solid var(--line); }
+.chapter-line > a, .chapter-line > span {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+.chapter-line > a { align-items: center; min-height: 44px; color: var(--accent); text-decoration: none; }
+.chapter-line > a:hover strong { text-decoration: underline; text-underline-offset: 3px; }
+.chapter-line svg { flex: none; }
+.chapter-line time { font-size: 14px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.chapter-line strong { min-width: 0; }
+.listening-chapters li > p { padding: 0 0 8px; white-space: pre-wrap; }
+.chapter-form {
+  display: grid;
+  gap: 12px;
+  margin: 12px 0 4px;
+  padding: 16px;
+  background: var(--soft);
+  border-radius: 6px;
+}
+.chapter-form label { display: grid; gap: 4px; }
+.chapter-form input, .chapter-form textarea, .chapter-share textarea {
+  min-width: 0;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--control);
+  border-radius: 5px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+.chapter-form textarea, .chapter-share textarea { resize: vertical; }
+.chapter-share, .chapter-actions { flex-wrap: wrap; }
+.chapter-share { margin-top: 14px; }
+.chapter-share small, .listening-chapters .chapter-status { font-size: 14px; color: var(--muted); }
+.listening-chapters .chapter-status { margin-top: 8px; }

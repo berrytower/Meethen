@@ -1,0 +1,5 @@
+.wb-copy-passage { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; }
+.wb-copy-passage .wb-text-button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: 14px; }
+.wb-copy-passage .wb-text-button:hover { color: var(--accent); text-decoration: underline; }
+.wb-copy-passage [role="status"] { color: var(--muted); font-size: 14px; }
+.wb-copy-passage textarea { width: 100%; min-width: 0; padding: 8px 12px; border: 1px solid var(--control); background: var(--surface); color: var(--text); font: inherit; font-size: 16px; line-height: 1.6; resize: vertical; }

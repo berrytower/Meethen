@@ -1,0 +1,56 @@
+.followups, .followup-dialog { overflow-wrap: anywhere; }
+.followups .wb-page-header { margin-bottom: 20px; }
+.followups a, .followups .wb-text-button, .followup-dialog a, .followup-dialog .wb-text-button {
+  color: var(--accent); text-underline-offset: 3px;
+}
+.followups .wb-back { color: var(--muted); }
+.followups [role="alert"], .followup-dialog [role="alert"] { color: var(--danger); }
+.followups small, .followup-dialog small, .fu-muted { font-size: 15px; line-height: 1.6; color: var(--muted); }
+.followup-dialog.wb-upload-dialog { width: min(610px, calc(100% - 24px)); font-size: 16px; }
+.followup-dialog h2:focus { outline: none; }
+.followup-dialog > * + * { margin-top: 16px; }
+.followup-dialog .fu-inputs { margin-top: 16px; }
+.fu-inputs { display: grid; gap: 12px; border: 0; padding: 0; margin: 0; min-width: 0; }
+.fu-inputs > button { justify-self: start; }
+.fu-pair { display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0,1fr)); }
+.fu-inputs label, .fu-field { display: grid; min-width: 0; gap: 5px; font-size: 16px; font-weight: 500; }
+.fu-inputs input, .fu-inputs textarea, .fu-field textarea, .followups select, .followups input[type=search] {
+  min-width: 0; max-width: 100%; width: 100%; padding: 8px 12px; font: inherit; font-size: 16px; font-weight: 400;
+  min-height: 44px; border: 1px solid var(--control); background: var(--surface); color: var(--text);
+}
+.fu-inputs textarea, .fu-field textarea { resize: vertical; line-height: 1.7; }
+.fu-quote { padding: 16px 18px; background: var(--soft); border-radius: 10px; }
+.fu-quote p { max-height: 25vh; overflow-y: auto; white-space: pre-wrap; margin: 4px 0; font: inherit; }
+.followups .wb-primary, .followups .wb-secondary, .followup-dialog .wb-primary, .followup-dialog .wb-secondary { white-space: normal; }
+.followups .wb-title-row, .fu-bar, .fu-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 16px; }
+.followups .wb-title-row, .fu-bar { justify-content: space-between; }
+.followups .fu-scope { font-size: 15px; line-height: 1.5; width: min(100%, 260px); display: grid; gap: 4px; }
+.fu-bar {
+  position: sticky; top: 0; z-index: 1; min-height: 54px; margin: 14px 0 8px; gap: 0 8px;
+  background: var(--surface); border-bottom: 1px solid var(--line);
+}
+.fu-bar h2 { font-size: 21px; }
+.fu-list { margin-top: 10px; }
+.fu-item { padding: 18px 4px; border-bottom: 1px solid var(--line); scroll-margin-top: 64px; }
+.fu-item-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 20px; align-items: start; }
+.fu-item h3 { font-size: 18px; font-weight: 600; }
+.fu-item small { display: block; margin: 4px 0; }
+.fu-item .fu-note { margin: 10px 0; white-space: pre-wrap; font-size: 16px; padding-inline-start: 12px; border-inline-start: 2px solid var(--active); }
+.fu-item > .fu-tools { justify-content: space-between; align-items: start; gap: 4px 16px; }
+.fu-item .wb-source { flex-grow: 1; }
+.fu-item .wb-source[open] { flex-basis: 100%; }
+.fu-progress > summary { display: flex; align-items: center; cursor: pointer; min-height: 44px; color: var(--accent); font-size: 16px; }
+.fu-progress > summary:hover { text-decoration: underline; text-underline-offset: 3px; }
+.fu-progress[open] { flex-basis: 100%; }
+.fu-progress[open] > button { margin-top: 10px; }
+.fu-progress[open] > small { display: block; margin-top: 6px; }
+.fu-complete { margin-top: 18px; }
+.fu-complete > summary { cursor: pointer; min-height: 44px; padding-block: 6px; }
+.fu-notice { margin: 12px 0; font-size: 16px; color: var(--accent); }
+@media (max-width: 650px) {
+  .fu-pair { grid-template-columns: minmax(0, 1fr); }
+  .followups .fu-scope { width: 100%; }
+  .fu-bar h2 { font-size: 18px; }
+  .followup-dialog.wb-upload-dialog { padding: 16px; }
+  .fu-item .wb-source-content { padding: 12px; }
+}

@@ -1,0 +1,125 @@
+name: meethen
+
+x-vllm-common: &vllm-common
+  gpus: all
+  ipc: host
+  restart: unless-stopped
+  volumes:
+    - hf-cache:/root/.cache/huggingface
+  networks: [inference]
+
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    environment:
+      MEETHEN_HOST: 0.0.0.0
+      MEETHEN_DATABASE_URL: sqlite:////app/data/meethen.db
+      MEETHEN_DATA_DIR: /app/data
+      MEETHEN_EMBEDDED_WORKER: "false"
+      MEETHEN_CHATGPT_HOME: /app/chatgpt
+      MEETHEN_ASR_BASE_URL: http://vllm-asr:8000/v1
+      MEETHEN_AGENT_BASE_URL: http://vllm-agent:8000/v1
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - ./data:/app/data
+      - chatgpt-login:/app/chatgpt
+    depends_on:
+      vllm-asr:
+        condition: service_healthy
+      vllm-agent:
+        condition: service_healthy
+    networks: [app, inference]
+
+  worker:
+    build: .
+    command: ["meethen-worker"]
+    restart: unless-stopped
+    environment:
+      MEETHEN_CHATGPT_HOME: /app/chatgpt
+      MEETHEN_DATABASE_URL: sqlite:////app/data/meethen.db
+      MEETHEN_DATA_DIR: /app/data
+      MEETHEN_ASR_BASE_URL: http://vllm-asr:8000/v1
+      MEETHEN_AGENT_BASE_URL: http://vllm-agent:8000/v1
+    volumes:
+      - ./data:/app/data
+      - chatgpt-login:/app/chatgpt
+    depends_on:
+      vllm-asr:
+        condition: service_healthy
+      vllm-agent:
+        condition: service_healthy
+    networks: [inference]
+
+  vllm-asr:
+    <<: *vllm-common
+    image: meethen/vllm:0.26.0
+    build:
+      context: ./infra/vllm
+      dockerfile: Dockerfile.runtime
+    command:
+      - openai/whisper-large-v3
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8000"
+      - --api-key
+      - EMPTY
+      - --gpu-memory-utilization
+      - "0.25"
+    environment:
+      VLLM_MAX_AUDIO_CLIP_FILESIZE_MB: "128"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-H", "Authorization: Bearer EMPTY", "http://127.0.0.1:8000/v1/models"]
+      interval: 20s
+      timeout: 5s
+      retries: 30
+      start_period: 120s
+
+  vllm-agent:
+    <<: *vllm-common
+    image: meethen/vllm:0.26.0
+    command:
+      - Qwen/Qwen3.5-4B
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8000"
+      - --api-key
+      - EMPTY
+      - --language-model-only
+      - --max-model-len
+      - "32768"
+      - --gpu-memory-utilization
+      - "0.58"
+      - --enable-prefix-caching
+      - --enable-auto-tool-choice
+      - --tool-call-parser
+      - qwen3_coder
+      - --reasoning-parser
+      - qwen3
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-H", "Authorization: Bearer EMPTY", "http://127.0.0.1:8000/v1/models"]
+      interval: 20s
+      timeout: 5s
+      retries: 30
+      start_period: 120s
+
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    profiles: [observability]
+    command: ["--config.file=/etc/prometheus/prometheus.yml"]
+    volumes:
+      - ./infra/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "127.0.0.1:9090:9090"
+    networks: [app, inference]
+
+volumes:
+  hf-cache:
+  chatgpt-login:
+
+networks:
+  app:
+  inference:

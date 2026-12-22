@@ -1,0 +1,76 @@
+.wb-nav-heading { display: flex; justify-content: space-between; align-items: center; }
+.wb-nav-heading .wb-icon-button { color: var(--muted); flex: none; }
+.wb-nav-heading .wb-icon-button:hover { background: var(--active); }
+.workbench-app .wb-focus-reading {
+  min-height: 44px; padding: 7px 12px; gap: 12px; margin-top: 2px;
+  justify-content: flex-start; background: transparent; border: none; color: var(--muted);
+}
+.workbench-app .wb-focus-reading:hover { background: var(--active); }
+.wb-focus-reading + .wb-upload-button { margin-top: 12px; }
+.wb-rail-resize { display: none; }
+
+@media screen and (min-width: 851px) {
+  .workbench-app:has(.wb-nav-heading) { grid-template-columns: var(--wb-navigation) minmax(0, 1fr); }
+  .wb-sidebar .wb-nav-heading .wb-brand-link { min-width: 0; padding-inline: 6px 0; }
+  .wb-nav-heading .wb-brand { font-size: 21px; gap: 8px; }
+  .workbench-app[data-compact] .wb-sidebar { padding-inline: 10px; align-items: center; }
+  [data-compact] .wb-nav-heading { flex-direction: column; }
+  [data-compact] .wb-sidebar :is(.wb-brand span, .wb-recent, .wb-sidebar-footer p) { display: none; }
+  [data-compact] .wb-sidebar :is(.wb-nav, .wb-sidebar-footer, .wb-upload-button) { width: 44px; }
+  [data-compact] .wb-sidebar :is(.wb-nav a, .wb-sidebar-footer > *, .wb-upload-button, .wb-focus-reading) > span {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
+  .workbench-app[data-compact] .wb-sidebar :is(.wb-nav a, .wb-sidebar-footer > a, .wb-sidebar-footer > button, .wb-upload-button, .wb-focus-reading, .wb-brand-link) {
+    width: 44px; justify-content: center; padding-inline: 0;
+  }
+  [data-compact] .wb-sidebar .quick-icon { margin-top: 8px; color: var(--muted); }
+  .workbench-app:not([data-reading-focus]):has(.wb-background) .wb-sidebar {
+    height: calc(100dvh - 76px);
+  }
+  .workbench-app .wb-background { bottom: 14px; left: 12px; }
+  .workbench-app:is([data-compact], [data-reading-focus]) .wb-background { left: 6px; }
+  .workbench-app:is([data-compact], [data-reading-focus]) .wb-background > button { gap: 4px; padding-inline: 8px; }
+  .workbench-app:is([data-compact], [data-reading-focus]) .wb-background > button span { display: none; }
+  .workbench-app[data-reading-focus] { display: block; }
+  .workbench-app[data-reading-focus] .wb-sidebar {
+    position: fixed; inset: 16px auto auto 8px; height: auto; width: 48px;
+    padding: 2px; align-items: center; z-index: 4;
+  }
+  .workbench-app[data-reading-focus] .wb-sidebar > :not(.wb-focus-reading),
+  .workbench-app[data-reading-focus] .wb-sidebar .wb-focus-reading > span { display: none; }
+  .workbench-app[data-reading-focus] .wb-focus-reading {
+    width: 44px; justify-content: center; padding-inline: 0; background: var(--active); color: var(--accent);
+  }
+  [data-reading-focus] .wb-main { padding-inline: 60px; }
+  [data-reading-focus] .wb-document { padding-inline: clamp(32px, 5vw, 76px); }
+  [data-reading-focus] .wb-document > * { max-width: 46rem; }
+}
+@media screen and (min-width: 851px) and (max-width: 1239px) {
+  .workbench-app:not([data-compact]) .wb-sidebar { padding-inline: 10px; }
+  .wb-nav-heading .wb-brand { font-size: 19px; gap: 6px; }
+}
+@media screen and (max-width: 850px) {
+  .workbench-app:has(.wb-background) .wb-main { padding-bottom: 72px; }
+  .wb-mobile-bar .wb-focus-reading { width: 44px; margin: 0; justify-content: center; padding: 0; }
+  .wb-mobile-bar .wb-focus-reading > span { display: none; }
+  [data-reading-focus] .wb-mobile-bar > :not(.wb-focus-reading) { display: none; }
+  [data-reading-focus] .wb-mobile-bar .wb-focus-reading { width: auto; }
+  [data-reading-focus] .wb-mobile-bar .wb-focus-reading span { display: inline; }
+}
+@media screen and (max-width: 370px) {
+  .wb-mobile-bar:has(.wb-focus-reading) .wb-brand { font-size: 18px; gap: 5px; }
+  .wb-mobile-bar:has(.wb-focus-reading) { padding-inline: 8px; }
+}
+
+.wb-drawer-inner .wb-nav-heading { padding-inline-end: 44px; }
+.wb-nav-heading .wb-language {
+  display: flex; position: relative; align-items: center; justify-content: center;
+  border-radius: 8px; flex: none; width: 36px; height: 40px; margin-inline-start: auto; color: var(--muted);
+}
+.wb-language > span { display: none; }
+.wb-language > select {
+  position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%;
+}
+.wb-language:hover { color: var(--text); background: var(--active); }
+.wb-language:focus-within { outline: 2px solid currentColor; outline-offset: -2px; }
+[data-compact] .wb-nav-heading .wb-language { margin-inline-start: 0; }

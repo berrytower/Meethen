@@ -1,0 +1,6 @@
+.intake-page .case-field select {
+  min-width: 0; width: 100%; min-height: 44px; font: inherit; font-weight: 400;
+  color: var(--text); background: var(--surface); border: 1px solid var(--control); padding: 7px 10px;
+}
+.intake-page .case-related .case-field { margin-top: 10px; }
+.intake-page .case-related .wb-primary { white-space: normal; }

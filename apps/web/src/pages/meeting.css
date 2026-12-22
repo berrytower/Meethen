@@ -1,0 +1,185 @@
+/* Keep reading actions in the return row so a long title keeps the full column. */
+.wb-meeting-heading, .wb-meeting-tools, .wb-meeting-info, .wb-detail-meta, .wb-meeting-search {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0 18px;
+}
+.wb-meeting-heading { justify-content: space-between; margin-bottom: 8px; }
+.wb-meeting-heading .wb-back { margin: 0; min-height: 44px; }
+.wb-meeting-tools { margin-inline-start: auto; max-width: 100%; flex-wrap: nowrap; }
+.wb-meeting-tools > .wb-secondary, .wb-meeting-tools .wb-export {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 4px;
+  background: transparent; border: 0; white-space: normal; text-align: start;
+  line-height: 1.45; font-size: 15px; color: var(--accent);
+}
+.wb-meeting-tools .wb-export { color: var(--muted); }
+.wb-meeting-tools svg { flex: none; }
+.wb-meeting-heading :is(.wb-back, .wb-secondary, .wb-export):hover,
+.wb-meeting-tools .wb-export-details[open] > summary { color: var(--text); background: var(--soft); }
+.wb-meeting-header h1 { scroll-margin-block-start: 16px; line-height: 1.3; text-wrap: balance; }
+.wb-meeting-date { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.wb-meeting-info { margin-top: 6px; gap: 0 22px; }
+.wb-detail-meta { margin-top: 0; min-height: 36px; gap: 0 14px; line-height: 1.5; }
+.wb-detail-meta > span:first-child { white-space: nowrap; }
+.wb-detail-meta .written-source { font-size: inherit; }
+.wb-detail-meta .written-source a { display: inline-flex; align-items: center; min-height: 44px; text-underline-offset: 3px; }
+.wb-meeting-extras { min-width: 0; }
+.wb-meeting-extras > summary {
+  display: inline-flex; align-items: center; gap: 5px; min-height: 44px;
+  font-size: 14px; color: var(--muted); cursor: pointer;
+}
+.wb-meeting-extras > summary:hover { color: var(--accent); }
+.wb-meeting-extras[open], .wb-meeting-extras .wb-delete-confirm { flex-basis: 100%; }
+.wb-meeting-extras[open] > summary svg { transform: rotate(180deg); }
+.wb-meeting-extras .wb-delete-recording { margin: 0; min-height: 44px; color: var(--danger); }
+.wb-meeting-secondary { margin: 0; padding: 4px 12px; border-inline-start: 2px solid var(--line); }
+.wb-meeting-info > .wb-source { min-width: 0; }
+.wb-meeting-info > .wb-source[open] { flex-basis: 100%; }
+.wb-meeting-info > .wb-source > summary { min-height: 44px; max-width: 100%; gap: 6px; line-height: 1.5; }
+.wb-meeting-info > .written-credit > summary::after {
+  content: ''; width: 6px; height: 6px; border: solid currentColor; border-width: 0 1.5px 1.5px 0;
+  margin: 0 4px 3px; transform: rotate(45deg); flex: none;
+}
+.wb-meeting-info > .written-credit[open] > summary::after { transform: rotate(225deg); margin-block: 3px 0; }
+.wb-tabs.wb-meeting-tabs { margin-top: 8px; flex-wrap: wrap; gap: 0 24px; }
+.wb-meeting-tabs button { min-height: 46px; }
+.wb-meeting-tabs button[aria-selected="true"] { color: var(--accent); border-bottom-color: currentColor; font-weight: 600; }
+#meeting-transcript-panel { padding-top: 14px; }
+#meeting-transcript-panel .wb-utterance-selected { scroll-margin-block: 68px 16px; }
+#meeting-transcript-panel .transcript-pager {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  margin-block: 12px; max-width: 100%; font-variant-numeric: tabular-nums;
+}
+#meeting-transcript-panel .transcript-pager select {
+  min-width: 0; max-width: 100%; min-height: 44px; border: 1px solid var(--control); border-radius: 6px;
+  padding: 6px 8px; font: inherit; font-size: 16px; color: var(--text); background: var(--surface, #fff);
+}
+#meeting-transcript-panel .transcript-pager button { min-height: 44px; flex: none; }
+@media (max-width: 700px) {
+  #meeting-transcript-panel .transcript-pager { flex-wrap: nowrap; gap: 6px; }
+  #meeting-transcript-panel .transcript-pager button { padding-inline: 6px; gap: 2px; font-size: 15px; }
+  #meeting-transcript-panel .transcript-pager select { flex: 1; padding-inline: 4px; }
+}
+#meeting-notes-panel .wb-summary-section { padding-top: 18px; }
+.wb-meeting-search .wb-search { flex: 1 1 260px; min-width: 0; min-height: 46px; padding-inline: 12px; gap: 10px; }
+.wb-meeting-search .wb-search:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wb-meeting-search .wb-search input { height: 44px; }
+.wb-meeting-search .wb-search input:focus { outline: none; }
+.wb-meeting-search .wb-search button { width: 44px; height: 44px; flex: none; }
+.wb-meeting-search .wb-transcript-note { margin: 0 0 0 auto; }
+#meeting-transcript-panel .wb-utterance:first-of-type { padding-top: 6px; }
+.wb-passage-origin button.wb-transcript-time { display: inline-block; line-height: 1.5; font-size: 15px; }
+.wb-passage-origin button.wb-transcript-time:has(svg) { display: inline-flex; align-items: center; gap: 5px; color: var(--accent); }
+.wb-utterance .passage-content[title] { cursor: pointer; user-select: text; }
+.wb-export-details { position: relative; flex-shrink: 0; font-size: 16px; }
+.wb-export-details > summary { display: flex; align-items: center; gap: 8px; cursor: pointer; list-style: none; }
+.wb-export-details > summary::-webkit-details-marker { display: none; }
+.wb-export-options { position: absolute; top: calc(100% + 8px); right: 0; z-index: 8; display: flex; flex-direction: column; background: var(--surface, #fff); border: 1px solid var(--control, #aeb8b3); border-radius: 8px; padding: 8px; min-width: 230px; }
+.wb-export-options a, .wb-export-options button { padding: 10px 12px; min-height: 44px; border: 0; background: transparent; border-radius: 4px; font-size: 15px; color: var(--text, #202624); justify-content: flex-start; text-align: left; text-decoration: none; }
+.wb-export-options a:hover, .wb-export-options button:hover { background: var(--soft, #f5f7f6); }
+.wb-meeting-tools .wb-export-options {
+  width: min(292px, calc(100vw - 52px)); min-width: 0; max-height: calc(100dvh - 130px);
+  overflow: auto; overscroll-behavior: contain; box-shadow: 0 8px 24px rgb(24 54 40 / .1);
+}
+.wb-export-options > * { flex-shrink: 0; }
+.wb-export-options .wb-export-record { display: grid; gap: 4px; line-height: 1.45; }
+.wb-export-options .wb-export-record span { color: var(--muted); font-size: 14px; }
+.wb-export-options .wb-export-record:disabled { color: var(--muted); opacity: 1; cursor: default; background: transparent; }
+.wb-export-options .wb-export-record[aria-busy=true] { cursor: progress; background: var(--soft); }
+.wb-export-options .wb-export-record [role=alert] { color: var(--danger); }
+.wb-page-state { display: grid; gap: 20px; justify-items: start; padding: 40px 0; }
+.wb-page-state h1 { font-size: 26px; }
+.wb-processing-state { margin-top: 32px; padding: 28px; background: var(--soft, #f5f7f6); border-radius: 8px; display: grid; justify-items: start; gap: 18px; }
+.wb-processing-state h2 { font-size: 22px; }
+.wb-processing-state p { font-size: 18px; line-height: 1.8; }
+.wb-error-detail { overflow-wrap: anywhere; }
+.wb-meeting-notice { margin-top: 24px; font-size: 16px; color: var(--muted, #626a66); }
+.wb-inline-error { color: var(--danger); font-size: 16px; line-height: 1.7; }
+.wb-inline-error button { font-size: 16px; background: none; border: 0; text-decoration: underline; text-underline-offset: 4px; color: inherit; min-height: 44px; padding: 4px 0; }
+.wb-source-content .wb-inline-error p, .wb-source-missing { font-size: 16px; }
+.wb-source-content header a { color: inherit; text-decoration: underline; text-underline-offset: 4px; }
+.wb-source > summary { min-height: 44px; }
+.wb-source-content footer button { min-height: 44px; }
+.wb-source-content { overflow-wrap: anywhere; }
+.wb-source-content > .wb-source-context { margin: 0 0 24px; color: var(--muted, #626a66); font-size: 16px; }
+.wb-more-content { margin-top: 32px; }
+.wb-task-feedback { grid-column: 1 / -1; padding-left: 37px; font-size: 14px; }
+.wb-task-main > .wb-removed-task-title { color: var(--muted, #626a66); font-size: 18px; margin: 0; }
+.wb-task-main > .wb-action-meta { gap: 8px; font-size: 15px; }
+.wb-action-meta a { text-decoration: underline; text-underline-offset: 4px; margin-left: 4px; }
+.wb-task-removed .wb-action-meta { margin-left: 0; }
+.wb-task input:disabled { cursor: wait; }
+.wb-group-close { margin-top: 16px; text-decoration: underline; text-underline-offset: 5px; }
+.wb-actions-empty { padding: 14px 0 20px; display: flex; align-items: center; gap: 12px; }
+.wb-actions-empty p, .wb-muted-note { font-size: 18px; color: var(--muted, #626a66); }
+.wb-conclusion > .wb-conclusion-rationale { font-size: 18px; line-height: 1.8; color: var(--muted, #626a66); margin-top: 8px; }
+.wb-conclusion > .wb-conclusion-meta { font-size: 14px; color: var(--muted, #626a66); margin-top: 8px; }
+.wb-open-questions, .wb-keywords { margin-top: 36px; }
+.wb-keywords h2 { font-size: 22px; margin-bottom: 16px; }
+.wb-keywords ul { margin: 0; padding: 0; list-style: none; }
+.wb-keywords li { padding: 12px 0; border-bottom: 1px solid var(--line, #e8ece9); display: flex; flex-wrap: wrap; gap: 10px 24px; align-items: start; }
+.wb-keywords li > .wb-source { margin-left: auto; }
+.wb-keywords li:has(.wb-source[open]) { display: block; }
+.wb-keywords li:has(.wb-source[open]) > .wb-source { margin-top: 8px; }
+.wb-audio-section { margin: 14px 0; }
+.wb-audio-section audio { display: block; width: 100%; height: 48px; }
+.wb-delete-recording { margin-top: 10px; font-size: 14px; }
+.wb-delete-confirm { margin-top: 12px; padding: 20px; background: var(--soft, #f5f7f6); border-radius: 8px; }
+.wb-delete-confirm > p { font-size: 16px; }
+.wb-delete-confirm > div { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
+.wb-delete-confirm .wb-danger-button { color: var(--danger); border-color: #b97f7f; }
+.wb-utterance { scroll-margin-top: 28px; padding-block: 18px; }
+.wb-utterance > .wb-passage-heading { display: flex; align-items: center; gap: 8px; }
+.wb-passage-origin { display: flex; align-items: center; flex: 1; min-width: 0; flex-wrap: wrap; gap: 0 12px; min-height: 44px; overflow-wrap: anywhere; }
+.wb-passage-origin .wb-transcript-time { padding-inline: 0; max-width: 100%; text-align: start; overflow-wrap: anywhere; }
+.wb-passage-origin .written-source { display: inline-flex; align-items: center; min-height: 44px; }
+.wb-passage-toggle { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 4px; border: 0; background: transparent; color: var(--muted); font-size: 14px; }
+.wb-passage-toggle:hover, .wb-passage-toggle[aria-expanded="true"] { color: var(--accent); }
+.wb-passage-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
+.wb-passage-tools:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; padding: 4px 12px; background: var(--soft); border-inline-start: 2px solid var(--line); }
+.wb-utterance > p { margin-top: 4px; }
+.wb-history-link, .wb-history-topics a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--accent); font-size: 15px; text-underline-offset: 3px; }
+.wb-history-topics { display: flex; align-items: center; flex-wrap: wrap; gap: 0 16px; margin-top: 8px; font-size: 15px; color: var(--muted); }
+.wb-history-topics a { min-width: 0; overflow-wrap: anywhere; }
+.wb-utterance-selected, .wb-utterance:where([aria-current="location"]) {
+  background: var(--soft, #f5f7f6);
+  border-radius: 8px;
+}
+#meeting-transcript-panel:has(.wb-utterance[aria-current="location"]) .wb-utterance-selected:not([aria-current], [data-connected], [data-range-selected]) {
+  background-color: transparent;
+}
+.wb-transcript-time { border: 0; background: transparent; padding: 4px 0 4px 12px; color: var(--muted, #626a66); font-size: 15px; font-variant-numeric: tabular-nums; min-height: 44px; }
+.wb-summary-text { white-space: pre-wrap; }
+.wb-summary-source { margin: 0 0 10px; color: var(--muted); font-size: 15px; }
+.wb-review-label { font-size: 14px; font-weight: 500; }
+.wb-review-label.wb-review-draft { color: var(--warning); }
+.wb-summary-editor textarea:disabled { opacity: .75; }
+.wb-completed > summary { min-height: 44px; }
+@media(max-width:680px) {
+  .wb-meeting-header { margin-top: -8px; }
+  .wb-meeting-heading { gap: 0 10px; margin-bottom: 5px; }
+  .wb-meeting-heading .wb-back { gap: 5px; font-size: 14px; }
+  .wb-meeting-tools { gap: 12px; }
+  .wb-meeting-tools > .wb-secondary, .wb-meeting-tools .wb-export {
+    padding-inline: 0; font-size: 14px; gap: 5px; text-wrap: balance;
+  }
+  .wb-meeting-header h1 { font-size: 24px; letter-spacing: -.35px; }
+  .wb-export-options { width: min(268px, calc(100vw - 52px)); }
+  .wb-detail-meta { font-size: 14px; column-gap: 10px; }
+  .wb-meeting-info { gap: 0 12px; margin-top: 4px; }
+  .wb-detail-meta .wb-caption-kind { display: none; }
+  .wb-tabs.wb-meeting-tabs { gap: 0 14px; }
+  .wb-meeting-search { gap: 4px 12px; }
+  .wb-audio-section { margin-block: 8px; }
+  .wb-meeting-search .wb-search { flex-basis: 100%; }
+  .wb-meeting-search .wb-history-link { font-size: 14px; }
+  .wb-meeting-search .wb-transcript-note { font-size: 14px; }
+  .wb-utterance > .wb-passage-heading { gap: 8px; }
+  .wb-passage-heading .wb-passage-toggle { font-size: 14px; gap: 4px; padding-inline: 2px; }
+  #meeting-transcript-panel { padding-top: 12px; }
+  .wb-title-row { flex-wrap: wrap; gap: 14px; }
+  .wb-source-content { padding: 18px; }
+  .wb-task-feedback { padding-left: 0; }
+  .wb-task { gap: 10px; }
+  .wb-task-main > .wb-action-meta { font-size: 14px; }
+  .wb-keywords li > .wb-source { margin-left: 0; }
+  .wb-tabs > span { font-size: 14px; }
+}

@@ -1,0 +1,116 @@
+/* The shell owns the available width. All dock panels and the separator
+   use the same right edge so changing panels never reflows the reader. */
+.meeting-tools-title, .meeting-tools-context { display: none; }
+.meeting-tools > #meeting-minutes { flex: 1 0 100%; order: 1; }
+.meeting-tools > [aria-controls=local-review][aria-expanded=true] { color: var(--accent); background: var(--active); }
+.wb-document .wb-utterance > p { max-width: 44rem; }
+@media screen and (min-width: 1180px) {
+  .workbench-app:not([data-reading-focus]) .wb-document:has(.meeting-organize[data-dock]) {
+    padding-inline: var(--meeting-pad) calc(var(--meeting-gap) + var(--meeting-rail) + var(--meeting-pad));
+  }
+  .workbench-app:not([data-reading-focus]) .wb-document:has(.meeting-organize[data-dock]) > * { max-width: min(100%, 996px); }
+  .workbench-app:not([data-reading-focus]) .wb-document .meeting-organize[data-dock] { min-height: 1px; margin-block: 0; }
+  .workbench-app:not([data-reading-focus]) .wb-rail-resize:has(+ .wb-document .meeting-organize[data-dock]) {
+    display: grid; place-items: center; position: fixed; z-index: 4;
+    inset-block: 28px; right: calc(var(--meeting-rail-right) + var(--meeting-rail) - 9px);
+    width: 18px; touch-action: none; cursor: col-resize; user-select: none; border-radius: 6px;
+  }
+  .wb-rail-resize::before { content: ''; height: 54px; width: 4px; border-radius: 2px; background: var(--control); }
+  .wb-rail-resize:is(:hover, :focus-visible, :active)::before { background: var(--accent); height: 96px; }
+  .wb-rail-resize:focus-visible { outline: 2px solid var(--accent); outline-offset: -4px; }
+  .wb-main:has(.wb-rail-resize:active) { cursor: col-resize; user-select: none; }
+  .meeting-organize:has(> #meeting-minutes:not([hidden])) ~ .wb-transcript-section {
+    min-height: calc(100dvh - 260px);
+  }
+  .workbench-app:not([data-reading-focus]) .meeting-organize .meeting-tools,
+  .workbench-app :is(.meeting-organize .mr-panel, .meeting-rail-panel) {
+    position: fixed; z-index: 3;
+    inset-block: 28px; right: var(--meeting-rail-right);
+    width: var(--meeting-rail); max-width: none;
+    border: 0; border-inline-start: 1px solid var(--line);
+    margin: 0; padding: 16px 20px 22px 24px;
+    overflow: auto; overscroll-behavior: contain; scrollbar-gutter: stable;
+    background: var(--surface); scroll-padding-block: 12px;
+  }
+  .meeting-organize .meeting-tools { align-content: start; gap: 8px 16px; }
+  .meeting-tools-title {
+    display: flex; align-items: center; justify-content: space-between;
+    flex: 1 0 100%; min-height: 44px; color: var(--muted); font-size: 14px;
+  }
+  .meeting-tools-title strong { font-size: 18px; font-weight: 600; color: var(--text); }
+  .meeting-tools > button { padding-inline: 8px; }
+  .meeting-tools > [aria-controls=meeting-minutes] { flex: 1 0 100%; }
+  .meeting-tools .minutes-panel { margin-top: 2px; gap: 10px; }
+  .meeting-tools .minutes-panel h2 { font-size: 18px; }
+  .meeting-tools .minutes-setup { gap: 8px; justify-content: space-between; }
+  .meeting-tools .minutes-setup .draft-model { flex: 1 0 100%; }
+  .meeting-tools .minutes-setup button { flex-shrink: 1; }
+  .meeting-tools .minutes-range { margin-bottom: 8px; }
+  .meeting-tools .minutes-range label { flex: 1 1 6em; }
+  .meeting-tools .minutes-range-source ol { padding-inline: 3em 8px; }
+  .meeting-tools .local-review { border-block-end: none; }
+  .meeting-tools:not(:has(.local-review)) .meeting-tools-context:not(:empty) {
+    display: grid; gap: 8px; flex: 1 0 100%; border-top: 1px solid var(--line);
+    padding-block: 16px;
+  }
+  .meeting-tools-context > p + .meeting-note-preview { margin-top: 14px; }
+  .meeting-note-preview p { margin-top: 8px; white-space: pre-wrap; font-size: 16px; line-height: 1.8; }
+  .meeting-organize:has(~ #meeting-notes-panel:not([hidden])) .meeting-note-preview { display: none; }
+  .workbench-app:not([data-reading-focus]) .meeting-organize:has(> #meeting-minutes:not([hidden]) .mr-panel) > .meeting-tools,
+  .workbench-app:not([data-reading-focus]) :is(.wb-document,.wb-case-meeting):has(> .meeting-rail-panel:not([hidden]))
+    > .meeting-organize[data-dock] > .meeting-tools { visibility: hidden; }
+  .minutes-group > ul { width: 100%; }
+}
+/* A discussion always occupies the right rail. Only setup can stay in the article. */
+@media screen {
+  .meeting-organize .mr-trigger { min-width: 148px; justify-content: start; }
+  .meeting-organize .mr-trigger:lang(en) { min-width: min(100%, 220px); }
+  :is(.wb-document,.wb-case-meeting):has(> .meeting-rail-panel:not([hidden])) .mr-panel { visibility: hidden; }
+  .meeting-organize .mr-panel {
+    display: flex; flex-direction: column; align-items: stretch; gap: 8px;
+  }
+  .meeting-organize .mr-panel > * { flex: none; min-width: 0; }
+  .meeting-organize .mr-panel .mr-thread {
+    flex: 1 0 150px; height: auto; margin: 0; padding: 4px 0;
+  }
+  .mr-panel .mr-heading {
+    position: sticky; top: 0; z-index: 1; background: var(--surface);
+    box-shadow: 0 -16px var(--surface);
+    border-bottom: 1px solid var(--line); padding-bottom: 8px;
+  }
+  .mr-panel .mr-options { border-top: 1px solid var(--line); padding-top: 8px; }
+  .mr-options .draft-model { width: 100%; }
+  .mr-panel .mr-chat-foot { min-height: 44px; gap: 0 8px; }
+  .mr-panel .mr-chat-foot:has(button) .minutes-note { display: none; }
+  .mr-panel .mr-chat-foot button:first-of-type { margin-inline-start: 0; }
+  .mr-panel .conversation-wait { background: var(--surface); }
+  .mr-panel .mr-context[open] { max-height: 32dvh; overflow: auto; }
+  [data-reading-focus] .meeting-organize > .meeting-tools:not(:has(> #meeting-minutes:not([hidden]), .local-review, .meeting-rail-panel)),
+  [data-reading-focus] .meeting-tools-title, [data-reading-focus] .meeting-tools-context { display: none; }
+}
+/* Reserve room on entry, even with the rail closed. Centre the original
+   measure where it fits, using the left margin first on smaller desktops. */
+@media screen and (min-width: 960px) {
+  .workbench-app[data-reading-focus] .wb-document:has(.meeting-organize[data-dock]) {
+    --meeting-rail: clamp(320px, 50vw - 23rem - 90px, 460px);
+    --meeting-rail-right: 61px;
+    --focus-space: calc(var(--meeting-rail) + var(--meeting-gap));
+    padding-inline: clamp(32px, 100% - 46rem - var(--focus-space) - 2px, var(--focus-space)) var(--focus-space);
+  }
+}
+@media screen and (min-width: 960px) and (max-width: 1479px) {
+  .meeting-organize .minutes-group { grid-template-columns: minmax(0, 1fr); }
+  .meeting-organize .minutes-group > h3 { position: static; }
+  .meeting-organize .mr-links { gap: 0 10px; }
+  .meeting-organize .mr-toolbar { gap: 2px 8px; }
+}
+@media screen and (min-width: 1180px) and (prefers-reduced-motion: no-preference) {
+  .meeting-organize .mr-panel, .meeting-tools .local-review, .meeting-tools .minutes-panel {
+    animation: meeting-in 175ms cubic-bezier(.18,.75,.2,1) both;
+  }
+  .meeting-organize .mr-text[role=button] { transition: background-color 120ms ease, box-shadow 120ms ease; }
+}
+@keyframes meeting-in {
+  from { opacity: .55; transform: translateX(10px); }
+  to { opacity: 1; transform: none; }
+}

@@ -1,0 +1,11 @@
+.written-credit-content { display: grid; gap: .85rem; padding: .6rem 0 1rem; max-width: 56rem; min-width: 0; }
+.written-credit-content > button { justify-self: start; }
+.written-credit-content p { margin: 0; line-height: 1.55; overflow-wrap: anywhere; }
+.written-credit-text { white-space: pre-wrap; }
+.written-credit form, .written-credit label, .written-credit-copy { display: grid; min-width: 0; gap: .5rem; }
+.written-credit form { gap: .85rem; }
+.written-credit textarea, .written-credit select { width: 100%; min-width: 0; box-sizing: border-box; font: inherit; color: inherit; padding: .5rem; }
+.written-credit textarea { resize: vertical; }
+.written-credit form button { justify-self: start; }
+.written-credit-actions { display: flex; flex-wrap: wrap; gap: .6rem; }
+.written-credit-content details > summary { cursor: pointer; }
