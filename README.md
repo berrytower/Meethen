@@ -2,13 +2,15 @@
 
 **English** · [简体中文](docs/zh-CN/README.md) · [繁體中文](docs/zh-TW/README.md)
 
-**Make room for what matters.**
+**Let AI draft your meeting minutes. Check the summary against the original words.**
 
-Meethen is a local-first workspace for meeting notes. Take notes alongside a transcript and turn a passage into a task. When you check progress, follow the link back to the original request.
+Meethen is an open-source, local-first AI meeting assistant for Windows. Transcribe a recording or paste a transcript, then use a local or cloud LLM to summarize the discussion and list decisions and action items. Search past meetings to see how a decision changed.
 
 **v0.1.0 · Early preview** · [Windows setup](#run-the-desk-on-windows) · [Try the sample](#try-a-meeting) · [User guides](#user-guides)
 
-![A fictional store meeting in Meethen. Three passages about the pilot appear beside a saved note distinguishing approval from a proposal.](docs/images/en/meeting.png)
+![The summary on the left cites two passages on the right. Sales proposed expanding the pilot, and the chair deferred the vote.](docs/images/en/meeting.png)
+
+*Example draft for the fictional May 13 meeting. To generate minutes from the sample transcripts, [connect a text model](docs/en/guide/preferences.md#services).*
 
 ## Run the desk on Windows
 
@@ -37,6 +39,8 @@ Before you stop the desk, save your edits in all tabs and wait for background jo
 Choose **Add meeting → Paste written notes → Try sample meetings → Add both meetings**.
 
 Search for `pilot`, compare the two meetings and create a task from the request for a cost estimate. [Follow the walkthrough with screenshots](docs/en/operations/samples.md).
+
+**With a model connected**, open the May 13 meeting and [generate a draft](docs/en/guide/notes.md#draft). Select **View source** on the summary to check how the chair responded to the proposal.
 
 ## User guides
 
