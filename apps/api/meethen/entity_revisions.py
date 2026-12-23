@@ -209,7 +209,7 @@ def action_item_history(
                 "meeting_date"
             ),
             TranscriptSegment.evidence["locator"].as_string().label("locator"),
-            func.coalesce(func.nullif(Speaker.display_name, ""), Speaker.label).label("speaker"),
+            Speaker.attributed_name.label("speaker"),
             TranscriptSegment.start_ms,
             TranscriptSegment.end_ms,
             TranscriptSegment.text,

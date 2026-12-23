@@ -90,7 +90,6 @@
 .wb-processing-state { margin-top: 32px; padding: 28px; background: var(--soft, #f5f7f6); border-radius: 8px; display: grid; justify-items: start; gap: 18px; }
 .wb-processing-state h2 { font-size: 22px; }
 .wb-processing-state p { font-size: 18px; line-height: 1.8; }
-.wb-error-detail { overflow-wrap: anywhere; }
 .wb-meeting-notice { margin-top: 24px; font-size: 16px; color: var(--muted, #626a66); }
 .wb-inline-error { color: var(--danger); font-size: 16px; line-height: 1.7; }
 .wb-inline-error button { font-size: 16px; background: none; border: 0; text-decoration: underline; text-underline-offset: 4px; color: inherit; min-height: 44px; padding: 4px 0; }

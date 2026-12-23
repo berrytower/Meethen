@@ -31,7 +31,7 @@ export const meetingCopy = {
     loadingMeeting: '正在開啟會議紀錄…', loadError: '目前無法開啟這場會議。', retry: '重試', processingTitle: '正在整理這場會議', processingNote: '處理完成後，摘要、待辦與逐字稿會自動出現在這裡。', failedTitle: '這場會議尚未整理完成', failedNote: '處理遇到問題，可重試以接續已完成的階段。', retryProcessing: '重新處理', retrying: '正在重新排入佇列…', retryError: '目前無法重新處理，請再試一次。',
     searchTranscript: '搜尋逐字稿', searchPlaceholder: '找一句話，或一位講者', clearSearch: '清除搜尋', loadingTranscript: '正在載入逐字稿…', transcriptError: '逐字稿目前無法載入。', noTranscript: '目前沒有逐字稿片段。', noSearchResults: '沒有找到這段話', trySearch: '換個關鍵字，或回到全部逐字稿。', segmentCount: '{{count}} 段逐字稿',
     audio: '原始錄音', audioFallback: '瀏覽器不支援音訊播放。', audioMissing: '目前沒有可播放的原始錄音，仍可閱讀逐字稿。', audioDeleted: '原始錄音已刪除，逐字稿與引用仍保留。', audioError: '原始錄音目前無法播放，逐字稿仍可閱讀。', retryAudio: '重新載入錄音', deleteMedia: '刪除原始錄音', deleteConfirm: '確定刪除這場會議的原始錄音？此操作無法復原，逐字稿與引用會保留。', confirmDelete: '確認刪除錄音', deleting: '正在刪除…', deleteError: '錄音尚未刪除，請再試一次。', mediaDeleted: '原始錄音已刪除。', sourceSelected: '已定位至 {{time}}。', seekUnavailable: '這個音訊位置目前無法播放，已顯示對應逐字稿。',
-    keywords: '討論主題', openQuestions: '尚待釐清', superseded: '已有後續決策', processing: { queued: '等待處理', transcribing: '正在轉錄', aligning: '正在對齊講者', analyzing: '正在整理重點' },
+    keywords: '討論主題', openQuestions: '尚待釐清', superseded: '已有後續決策', processing: { queued: '等待處理', transcribing: '正在轉錄', aligning: '正在對齊講者與逐字稿', analyzing: '正在整理重點' },
   } },
   cn: { meeting: {
     passageTools: '段落工具', passageToolsFor: '段落工具（第 {{number}} 段）',
@@ -39,7 +39,7 @@ export const meetingCopy = {
     audioOnlyError: '目前无法播放原始录音。', deleteOnlyRecordingConfirm: '永久删除这场会议的原始录音？目前没有转写稿可供查阅。',
     deleteFailedRecordingConfirm: '永久删除原文件和未完成的转写草稿？删除后无法重试转写，已存笔记会保留。',
     recordDate: '记录创建于 {{date}}',
-    copyPassage: '拷贝这段原话', passageCopied: '已拷贝原话与出处。', passageManual: '请使用设备的拷贝功能，拷贝下方已选取的文字。', passageWithSource: '原话与出处',
+    copyPassage: '复制这段原话', passageCopied: '已复制原话与出处。', passageManual: '请手动复制下方已选中的文字。', passageWithSource: '原话与出处',
     searchHistory: '搜索历次原话', searchByTopic: '用这场会议的主题搜索', onlySuperseded: '这场会议的结论已有后续决议。可回顾历次会议的原话。',
     recordSummary: '记录摘要',
     subscriptionProvider: 'ChatGPT 订阅', savedAccount: '已保存的账号', otherAccount: '使用其他账号', planDisabled: '已登录，请授权 Meethen 使用你的 ChatGPT 订阅。', revokeOffline: '已在本地退出登录。请在 ChatGPT 设置确认连接已解除。',
@@ -65,7 +65,7 @@ export const meetingCopy = {
     loadingMeeting: '正在打开会议记录…', loadError: '目前无法打开这场会议。', retry: '重试', processingTitle: '正在整理这场会议', processingNote: '处理完成后，摘要、待办与转写稿会自动出现在这里。', failedTitle: '这场会议尚未整理完成', failedNote: '处理遇到问题，可重试以接续已完成的阶段。', retryProcessing: '重新处理', retrying: '正在重新排入队列…', retryError: '目前无法重新处理，请再试一次。',
     searchTranscript: '搜索转写稿', searchPlaceholder: '找一句话，或一位发言人', clearSearch: '清除搜索', loadingTranscript: '正在加载转写稿…', transcriptError: '转写稿目前无法加载。', noTranscript: '目前没有转写稿片段。', noSearchResults: '没有找到这段话', trySearch: '换个关键字，或回到全部转写稿。', segmentCount: '{{count}} 段转写稿',
     audio: '原始录音', audioFallback: '浏览器不支持音频播放。', audioMissing: '目前没有可播放的原始录音，仍可阅读转写稿。', audioDeleted: '原始录音已删除，转写稿与引用仍保留。', audioError: '原始录音目前无法播放，转写稿仍可阅读。', retryAudio: '重新加载录音', deleteMedia: '删除原始录音', deleteConfirm: '确定删除这场会议的原始录音？此操作无法恢复，转写稿与引用会保留。', confirmDelete: '确认删除录音', deleting: '正在删除…', deleteError: '录音尚未删除，请再试一次。', mediaDeleted: '原始录音已删除。', sourceSelected: '已定位至 {{time}}。', seekUnavailable: '这个音频位置目前无法播放，已显示对应转写稿。',
-    keywords: '讨论主题', openQuestions: '尚待澄清', superseded: '已有后续决策', processing: { queued: '等待处理', transcribing: '正在转写', aligning: '正在对齐发言人', analyzing: '正在整理重点' },
+    keywords: '讨论主题', openQuestions: '尚待澄清', superseded: '已有后续决策', processing: { queued: '等待处理', transcribing: '正在转写', aligning: '正在对齐发言人与转写稿', analyzing: '正在整理重点' },
   } },
   en: { meeting: {
     passageTools: 'Passage tools', passageToolsFor: 'Passage tools for paragraph {{number}}',
@@ -99,6 +99,6 @@ export const meetingCopy = {
     loadingMeeting: 'Opening meeting notes…', loadError: 'This meeting could not be opened.', retry: 'Retry', processingTitle: 'Organizing this meeting', processingNote: 'The summary, actions, and transcript will appear here when processing finishes.', failedTitle: 'This meeting could not be completed', failedNote: 'Processing encountered a problem. Retry to resume from the completed stages.', retryProcessing: 'Retry processing', retrying: 'Adding to the queue…', retryError: 'Processing could not be restarted. Please try again.',
     searchTranscript: 'Search transcript', searchPlaceholder: 'Find a phrase or a speaker', clearSearch: 'Clear search', loadingTranscript: 'Loading transcript…', transcriptError: 'The transcript could not be loaded.', noTranscript: 'There are no transcript passages yet.', noSearchResults: 'No matching passages', trySearch: 'Try another search or return to the full transcript.', segmentCount: '{{count}} transcript passages',
     audio: 'Original recording', audioFallback: 'Your browser does not support audio playback.', audioMissing: 'No original recording is available. You can still read the transcript.', audioDeleted: 'The recording was deleted. Its transcript and citations are preserved.', audioError: 'The recording cannot be played right now. The transcript is still available.', retryAudio: 'Reload recording', deleteMedia: 'Delete original recording', deleteConfirm: 'Delete this meeting’s original recording? This cannot be undone. The transcript and citations will be preserved.', confirmDelete: 'Delete recording', deleting: 'Deleting…', deleteError: 'The recording was not deleted. Please try again.', mediaDeleted: 'Original recording deleted.', sourceSelected: 'Moved to {{time}}.', seekUnavailable: 'This audio position cannot be played right now. Its transcript is shown below.',
-    keywords: 'Topics discussed', openQuestions: 'Still to clarify', superseded: 'Followed by a later decision', processing: { queued: 'Waiting to process', transcribing: 'Transcribing audio', aligning: 'Aligning speakers', analyzing: 'Organizing highlights' },
+    keywords: 'Topics discussed', openQuestions: 'Still to clarify', superseded: 'Followed by a later decision', processing: { queued: 'Waiting to process', transcribing: 'Transcribing audio', aligning: 'Aligning speaker labels with the transcript', analyzing: 'Organizing highlights' },
   } },
 }

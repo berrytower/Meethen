@@ -104,7 +104,9 @@ def test_caption_and_audio_preserve_source_and_deduplicate_concurrent_import() -
         ).json()["items"]
         assert any(item["id"] == hit["id"] for item in playable)
         assert client.get(url + "/media", headers={"Range": "bytes=0-3"}).content == b"RIFF"
-        assert client.post(url + "/retry", json={"analysis_provider": "codex"}).status_code == 409
+        rejected = client.post(url + "/retry", json={"analysis_provider": "codex"})
+        assert rejected.status_code == 409
+        assert rejected.json()["detail"] == "retry_captions"
         with SessionLocal() as session:
             stored = session.get(Meeting, first["id"])
             assert stored and stored.media_path == f"media/{first['id']}/recording.wav"
@@ -145,17 +147,24 @@ def test_srt_caption_only_keeps_turns_with_shared_timing_and_original_bytes() ->
 
 
 @pytest.mark.parametrize(
-    ("captions", "media", "status"),
+    ("captions", "media", "status", "detail"),
     [
-        (("bad.vtt", b"WEBVTT\n\n01:00.500 --> 00:00.100\nBad"), None, 422),
-        (("bad.srt", b"1\n00:00:01,000 --> 00:00:02,000\nfirst\n\nmalformed"), None, 422),
-        (("bad.vtt", b"\xff"), None, 422),
-        (("bad.txt", VTT), None, 415),
-        (("bad.vtt", bytes(4 * 1024 * 1024 + 1)), None, 413),
-        (("ok.vtt", VTT), ("bad.wav", b""), 422),
-        (("ok.vtt", VTT), ("bad.txt", b"words"), 415),
+        (("bad.vtt", b"missing header"), None, 422, "caption_header"),
+        (("bad.vtt", b"WEBVTT\n\n01:00.500 --> 00:00.100\nBad"), None, 422, "caption_duration:1"),
+        (
+            ("bad.srt", b"1\n00:00:01,000 --> 00:00:02,000\nfirst\n\nmalformed"),
+            None,
+            422,
+            "caption_timing:2",
+        ),
+        (("bad.vtt", b"\xff"), None, 422, "caption_encoding"),
+        (("bad.txt", VTT), None, 415, "caption_format"),
+        (("bad.vtt", bytes(4 * 1024 * 1024 + 1)), None, 413, "caption_size"),
+        (("ok.vtt", VTT), ("bad.wav", b""), 422, "empty_media"),
+        (("ok.vtt", VTT), ("bad.txt", b"words"), 415, "unsupported_media"),
     ],
     ids=[
+        "header",
         "reversed",
         "bad-last-cue",
         "encoding",
@@ -166,7 +175,7 @@ def test_srt_caption_only_keeps_turns_with_shared_timing_and_original_bytes() ->
     ],
 )
 def test_rejected_import_never_publishes_partial_record(
-    captions: tuple[str, bytes], media: tuple[str, bytes] | None, status: int
+    captions: tuple[str, bytes], media: tuple[str, bytes] | None, status: int, detail: str
 ) -> None:
     files = {"captions": captions}
     if media:
@@ -174,9 +183,9 @@ def test_rejected_import_never_publishes_partial_record(
     with TestClient(app) as client:
         root: Path = get_settings().media_dir
         earlier = set(root.iterdir()) if root.exists() else set()
-        assert (
-            client.post(IMPORT, files=files, data={"title": "Invalid import"}).status_code == status
-        )
+        response = client.post(IMPORT, files=files, data={"title": "Invalid import"})
+        assert response.status_code == status
+        assert response.json()["detail"] == detail
         assert (set(root.iterdir()) if root.exists() else set()) == earlier
         with SessionLocal() as session:
             assert (

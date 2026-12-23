@@ -27,7 +27,7 @@ import { TranscriptTiming } from '../components/TranscriptTiming'
 import type { ChapterDraft } from '../listeningChapters'
 import { ListeningChapters } from '../components/ListeningChapters'
 import { parseChapterTime } from '../listeningChapters'
-import { captionTime, sourcePosition } from '../components/mediaTime'
+import { captionTime, sourcePosition, speakerName } from '../components/mediaTime'
 import { speechEnabled } from '../components/speechClient'
 import { SpeechProgress, SpeechResult } from '../components/SpeechPanel'
 import { StatusPill } from '../components/StatusPill'
@@ -352,7 +352,7 @@ export function MeetingDetailPage() {
       key={JSON.stringify([id, account.query.data?.account_id, account.resolveModel(model)])}
       id={id} model={account.resolveModel(model)} onConfirm={digest => retry.mutate(digest)}/>
       : <button className="wb-secondary" onClick={() => retry.mutate(undefined)}><RotateCcw size={17}/>{t(retry.isPending ? 'meeting.retrying' : provider === 'transcript' ? 'meeting.startTranscript' : transcriptAvailable ? 'meeting.retryAnalysis' : 'meeting.retryProcessing')}</button>}
-    {retry.isError && <div role="alert"><p>{t('meeting.retryError')}</p><p className="wb-error-detail">{retry.error.message}</p></div>}
+    {retry.isError && <div role="alert">{failureMessage(en, retry.error.message, t('meeting.retryError'))}</div>}
   </fieldset>
   function goToPage(target: number) {
     setExpandedPassage(null)
@@ -432,9 +432,9 @@ export function MeetingDetailPage() {
               {canExportRecord && <MeetingExport key={JSON.stringify([id, exportRevision, exportView?.pending])}
                 item={item} revision={exportRevision} pending={!!exportView?.pending}/>}
               {contentAvailable && transcriptAvailable && <>
-              {item.caption_record ? <a href={exportUrl(id, 'original')}>{t('captions.export')}</a> : <a href={exportUrl(id, 'md')}>{t(item.written_record ? 'written.export' : 'meeting.exportTranscriptMd')}</a>}
-              {!imported && <><a href={exportUrl(id, 'srt')}>{t('meeting.exportTranscriptSrt')}</a>
-              <a href={exportUrl(id, 'vtt')}>{t('meeting.exportTranscriptVtt')}</a>
+              {item.caption_record ? <a href={exportUrl(id, 'original')}>{t('captions.export')}</a> : <a href={exportUrl(id, 'md', uiLanguage())}>{t(item.written_record ? 'written.export' : 'meeting.exportTranscriptMd')}</a>}
+              {!imported && <><a href={exportUrl(id, 'srt', uiLanguage())}>{t('meeting.exportTranscriptSrt')}</a>
+              <a href={exportUrl(id, 'vtt', uiLanguage())}>{t('meeting.exportTranscriptVtt')}</a>
               {!transcriptOnly && <a href={exportUrl(id, 'json')}>{t('meeting.exportOriginalJson')}</a>}</>}</>}
             </div>
           </details>
@@ -619,7 +619,7 @@ export function MeetingDetailPage() {
           {!transcript.changingPage && !!pageRows?.length && total >= 12 &&
             <TranscriptProgress id={id} rows={pageRows} offset={pageStart} total={total} en={en} filtered={!!query} source={discussing?.[0]?.id}/>}
           {transcript.changingPage ? <p role="status">{t(`${readerCopy}.loadingTranscript`)}</p> : pageRows?.length ? pageRows.map(segment => {
-          const speaker = segment.speaker?.display_name || segment.speaker?.label || (item.written_record ? '' : t('meeting.unknownSpeaker'))
+          const speaker = speakerName(segment.speaker, item.written_record && !segment.speaker ? '' : t('meeting.unknownSpeaker'))
           const time = item.caption_record ? captionTime(segment.start_ms) : sourcePosition(segment)
           // Keep the full locator for copying, citations and assistive technology.
           const prefix = item.title + ' · '

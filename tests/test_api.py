@@ -9,7 +9,7 @@ from fastapi.testclient import TestClient
 from meethen import api as api_module
 from meethen.db import SessionLocal, create_schema, get_session
 from meethen.main import app
-from meethen.models import ActionItem, Meeting, TranscriptSegment, new_id
+from meethen.models import ActionItem, Meeting, Speaker, TranscriptSegment, new_id
 from pytest import mark
 
 from .fixtures.demo_seed import seed_demo
@@ -53,6 +53,8 @@ def test_missing_recording_exports_use_only_the_committed_transcript() -> None:
                 for i, text in enumerate(["僅核准兩店。", "下週再討論。"])
             ],
         )
+        unknown = Speaker(label="未辨識講者", source="manual", meeting=meeting)
+        meeting.segments[0].speaker = unknown
         session.add(meeting)
         session.commit()
         path = f"/api/v1/meetings/{meeting.id}/exports/"
@@ -67,6 +69,23 @@ def test_missing_recording_exports_use_only_the_committed_transcript() -> None:
             assert response.headers["content-disposition"].endswith("." + fmt)
             assert response.text.index("僅核准兩店。") < response.text.index("下週再討論。")
             assert "私人手稿" not in response.text
+            assert "未辨識講者" in response.text
+            for language, name in (("en", "Unidentified speaker"), ("zh-CN", "未识别发言人")):
+                translated = client.get(path + fmt, params={"language": language}).text
+                assert name in translated and "未辨識講者" not in translated
+                assert "僅核准兩店。" in translated
+
+        transcript = f"/api/v1/meetings/{meeting.id}/transcript"
+        assert client.get(transcript).json()[0]["speaker"]["unidentified"] is True
+        unknown.display_name = "Lin"
+        session.commit()
+        assert client.get(transcript).json()[0]["speaker"]["unidentified"] is False
+        assert "Lin" in client.get(path + "md?language=en").text
+        unknown.display_name = None
+        unknown.source = "captions"
+        session.commit()
+        assert client.get(transcript).json()[0]["speaker"]["unidentified"] is False
+        assert "未辨識講者" in client.get(path + "md?language=en").text
         assert client.get(path + "json").status_code == 404
         assert client.get(path + "unknown").status_code == 404
         assert not (api_module.get_settings().runs_dir / meeting.id).exists()
@@ -144,7 +163,7 @@ def test_unconfigured_speakers_are_rejected_before_saving(monkeypatch: pytest.Mo
         )
         after = client.get("/api/v1/meetings").json()
     assert response.status_code == 422
-    assert "configure-speakers.ps1" in response.json()["detail"]
+    assert response.json()["detail"] == "speaker_setup_required"
     assert before == after
 
 

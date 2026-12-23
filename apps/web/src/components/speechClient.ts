@@ -62,6 +62,14 @@ export function useSpeechJob(meetingId: string) {
   })
 }
 
+// The service can fail to start after a successful enqueue. Only an explicit
+// refusal before enqueue rules out acceptance of the current upload.
+export function uncertainUpload(error: unknown) {
+  if (!(error instanceof ApiError)) return true
+  if (error.status === 503 && error.message === 'speech_upload_rejected') return false
+  return !error.status || error.status === 408 || error.status >= 500
+}
+
 export function recordingUpload(data: FormData, progress: (n: number) => void) {
   return new Promise<{ id: string }>((resolve, reject) => {
     const xhr = new XMLHttpRequest()

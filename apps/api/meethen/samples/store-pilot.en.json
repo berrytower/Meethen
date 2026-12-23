@@ -1,12 +1,12 @@
 [
   {
-    "title": "Store pickup pilot",
+    "title": "Sample | Store pickup pilot",
     "meeting_date": "2026-05-06",
     "kind": "transcript",
     "passages": [
       {
         "speaker": "Operations",
-        "text": "Online ordering and in-store pickup passed our tests. Which stores should run the pilot?"
+        "text": "We’ve finished testing online ordering and in-store pickup. Which stores should run the pilot?"
       },
       {
         "speaker": "Store manager",
@@ -23,7 +23,7 @@
     ]
   },
   {
-    "title": "Pickup progress review",
+    "title": "Sample | Pickup progress review",
     "meeting_date": "2026-05-13",
     "kind": "transcript",
     "passages": [
@@ -33,11 +33,11 @@
       },
       {
         "speaker": "Operations",
-        "text": "Both stores have the pickup checklist. They’re still working on the shift schedule."
+        "text": "Banqiao and Xindian both received the pickup checklist. The shift schedule isn’t final yet."
       },
       {
         "speaker": "Sales",
-        "text": "Customers at other stores have asked about pickup. I propose expanding the pilot nationwide."
+        "text": "Customers at other stores have asked about pickup. I propose expanding the pilot to all stores in Taiwan."
       },
       {
         "speaker": "Store manager",
@@ -45,11 +45,11 @@
       },
       {
         "speaker": "Chair",
-        "text": "We won’t vote on expanding the pilot today. Sales, please bring a cost estimate to our next meeting."
+        "text": "We won’t vote on expanding the pilot today. Sales, please prepare a cost estimate. We’ll discuss it at the next meeting."
       },
       {
         "speaker": "Sales",
-        "text": "I’ll list staffing and equipment costs separately."
+        "text": "I’ll list staffing costs separately from the cost of equipment for the pickup area."
       }
     ]
   }

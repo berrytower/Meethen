@@ -7,7 +7,7 @@ import { passagePath } from '../readingPlace'
 import { api, meetingQueryKey } from '../api'
 import { CopyPassage } from './CopyPassage'
 import type { MeetingDetail, ReviewStatus, TranscriptSegment } from '../types'
-import { sourcePosition } from './mediaTime'
+import { sourcePosition, speakerName } from './mediaTime'
 import '../pages/meeting.css'
 
 interface SourceReview {
@@ -53,9 +53,9 @@ export function SourceDisclosure({ meetingId, caseId, segmentIds, review, contex
       {contextText && <p className="wb-source-context">{contextText}</p>}
       {!meetingId || segmentIds.length === 0 ? <p>{t('meeting.noSource')}</p> : transcript.isLoading || transcript.isPending ? <p role="status">{t('meeting.loadingSource')}</p> : transcript.isError ? <div className="wb-inline-error" role="alert"><p>{t('meeting.sourceError')}</p><button type="button" onClick={() => void transcript.refetch()}>{t('meeting.retry')}</button></div> : <>
         {sources.map(segment => <blockquote key={segment.id}>
-          <header><strong>{segment.speaker?.display_name ?? segment.speaker?.label ?? t('meeting.unknownSpeaker')}</strong>{onSeek ? <button type="button" onClick={() => onSeek(segment)} aria-label={segment.locator || t('meeting.goToTime', { time: sourcePosition(segment) })}>{sourcePosition(segment)}</button> : <Link to={passagePath({ meeting_id: meetingId, id: segment.id }, caseId)}>{sourcePosition(segment)}</Link>}</header>
+          <header><strong>{speakerName(segment.speaker, t('meeting.unknownSpeaker'))}</strong>{onSeek ? <button type="button" onClick={() => onSeek(segment)} aria-label={segment.locator || t('meeting.goToTime', { time: sourcePosition(segment) })}>{sourcePosition(segment)}</button> : <Link to={passagePath({ meeting_id: meetingId, id: segment.id }, caseId)}>{sourcePosition(segment)}</Link>}</header>
           <p>{segment.text}</p>
-          {meeting && <CopyPassage meetingTitle={meeting.title} recordDate={new Date(meeting.created_at).toLocaleDateString(i18n.language, { dateStyle: 'long' })} text={segment.text} speaker={segment.speaker?.display_name || segment.speaker?.label || t('meeting.unknownSpeaker')}
+          {meeting && <CopyPassage meetingTitle={meeting.title} recordDate={new Date(meeting.created_at).toLocaleDateString(i18n.language, { dateStyle: 'long' })} text={segment.text} speaker={speakerName(segment.speaker, t('meeting.unknownSpeaker'))}
             time={sourcePosition(segment)} sourceUrl={segment.source_url} attribution={segment.attribution}/>}
         </blockquote>)}
         {sources.length < segmentIds.length && <p className="wb-source-missing">{t('meeting.missingSource', { count: segmentIds.length - sources.length })} <Link to={'/meetings/' + encodeURIComponent(meetingId) + '?' + new URLSearchParams({ tab: 'transcript', ...(caseId && { case: caseId }) })}>{t('meeting.openTranscript')}</Link></p>}

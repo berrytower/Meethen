@@ -14,14 +14,10 @@ import { preferencesEnabled, recordingVoice, runtimeCommand, useModels, usePrefe
 import { serviceName } from '../serviceName'
 import { availableFirst, unavailable as modelStatus } from '../modelStatus'
 import { RecordingSetup } from './RecordingSetup'
-import { findRecording, recordingUpload, speechModelName, timingLabel, useSpeech } from './speechClient'
+import { findRecording, recordingUpload, speechModelName, timingLabel, uncertainUpload, useSpeech } from './speechClient'
 import type { FilingCase } from './upload-context'
 import { useDraftLeave } from '../useDraftLeave'
 import './speech.css'
-
-function uncertainResult(error: unknown) {
-  return !(error instanceof ApiError) || !error.status || error.status === 408 || error.status >= 500
-}
 
 export function RecordingDialog({ file, filingCase, onClose, chooseFile, pairCaptions }: {
   file: File; filingCase?: FilingCase; onClose: () => void; chooseFile: () => void; pairCaptions?: () => void
@@ -86,7 +82,7 @@ export function RecordingDialog({ file, filingCase, onClose, chooseFile, pairCap
     retry: false,
     onError: error => {
       if (lookup) return
-      if (uncertainResult(error)) {
+      if (uncertainUpload(error)) {
         if (submitted.current?.get('confirmed') === 'true') setLookup(true)
         return
       }
@@ -106,7 +102,7 @@ export function RecordingDialog({ file, filingCase, onClose, chooseFile, pairCap
   // If the response was lost, the first copy may already be transcribing.
   // A retry must reuse its complete request.
   const failure = upload.error instanceof ApiError ? upload.error : undefined
-  const uncertain = lookup || (upload.isError && uncertainResult(failure))
+  const uncertain = lookup || (upload.isError && uncertainUpload(failure))
   const existing = useRecordingPreview(file, busy || uncertain)
   const unusable = failure?.status === 413 || failure?.status === 415 || failure?.message === 'empty_media'
   const conflict = failure?.message === 'speech_request_changed'
@@ -224,6 +220,7 @@ export function RecordingDialog({ file, filingCase, onClose, chooseFile, pairCap
           : (msg(en, 'RecordingDialog.creatingTheMeeting'))}</div>}
       {upload.isError && <p role="alert">{lookup
         ? (msg(en, 'RecordingDialog.importNotConfirmedCheckThisJobOr'))
+        : failure?.message === 'speech_upload_rejected' ? msg(en, 'error.speech_upload_rejected')
         : failure?.message === 'unsupported_speech_language' ? msg(en, 'error.unsupported_speech_language')
         : failure?.status === 413
         ? (msg(en, 'RecordingDialog.fileTooLargeChooseASmallerRecording'))

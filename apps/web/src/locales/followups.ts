@@ -37,7 +37,7 @@ const cn: typeof zh = {
   saving: '保存中…', failed: '还不能确认保存结果。可用相同内容重试。', stale: '待办已变更，请核对最新进度后再试。',
   review: '已核对最新内容',
   active: '尚未完成', findTask: '搜索工作、会议或负责人', noMatch: '没有符合的工作。',
-  unsaved: '这次修改只留在画面上，离开前请先拷贝。',
+  unsaved: '修改尚未保存，离开前请先复制要保留的内容。',
 }
 
 const en: typeof zh = {

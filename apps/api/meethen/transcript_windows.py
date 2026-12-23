@@ -100,7 +100,7 @@ def transcript_window(
             minutes_text = case((minutes < 10, "0"), else_="") + cast(minutes, String)
             seconds_text = case((seconds < 10, "0"), else_="") + cast(seconds, String)
             position = func.coalesce(func.nullif(locator, ""), minutes_text + ":" + seconds_text)
-            speaker = func.coalesce(func.nullif(Speaker.display_name, ""), Speaker.label, "")
+            speaker = func.coalesce(Speaker.attributed_name, "")
             byline = case((speaker != "", speaker + " · "), else_="") + position
             fields.append(TranscriptSegment.text + literal(" ") + byline)
         terms = query_variants(needle)

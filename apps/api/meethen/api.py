@@ -67,6 +67,7 @@ from .processing_api import router as processing_router
 from .review_candidates import router as review_candidates_router
 from .schemas import (
     AnalysisPreviewOptions,
+    InterfaceLanguage,
     MeetingCreateResponse,
     MeetingDetail,
     MeetingListItem,
@@ -164,9 +165,9 @@ async def create_meeting(
     media_name = _safe_name(media.filename, "meeting.wav")
     suffix = Path(media_name).suffix.lower()
     if suffix not in MEDIA_EXTENSIONS:
-        raise HTTPException(status_code=415, detail="Unsupported media format")
+        raise HTTPException(status_code=415, detail="unsupported_media")
     if speaker_mode not in {"none", "teams", "pyannote"}:
-        raise HTTPException(status_code=422, detail="speaker_mode must be none, teams, or pyannote")
+        raise HTTPException(status_code=422, detail="speaker_mode_invalid")
     has_teams_file = bool(teams_transcript is not None and teams_transcript.filename)
     if (
         speaker_mode == "pyannote"
@@ -175,24 +176,20 @@ async def create_meeting(
     ):
         raise HTTPException(
             status_code=422,
-            detail="Speaker identification is not configured. Complete scripts/configure-speakers.ps1 before uploading with this option.",
+            detail="speaker_setup_required",
         )
     if speaker_mode == "teams" and not has_teams_file:
-        raise HTTPException(
-            status_code=422, detail="Teams speaker mode requires a VTT or DOCX file"
-        )
+        raise HTTPException(status_code=422, detail="teams_file_required")
     try:
         terms = json.loads(glossary)
         if not isinstance(terms, list) or not all(isinstance(term, str) for term in terms):
             raise ValueError
         terms = [term.strip() for term in terms if term.strip()][:100]
     except (json.JSONDecodeError, ValueError) as error:
-        raise HTTPException(
-            status_code=422, detail="glossary must be a JSON string array"
-        ) from error
+        raise HTTPException(status_code=422, detail="invalid_glossary") from error
 
     if analysis_provider == "codex":
-        raise HTTPException(409, "請先只轉錄。完成後在會議頁預覽並確認送往 OpenAI 的內容。")
+        raise HTTPException(409, "transcription_required")
     subscription_client, analysis_model = await validate_analysis_model(
         request, analysis_provider, analysis_model
     )
@@ -204,7 +201,7 @@ async def create_meeting(
         teams_name = _safe_name(teams_transcript.filename, "teams.vtt")
         teams_suffix = Path(teams_name).suffix.lower()
         if teams_suffix not in TEAMS_EXTENSIONS:
-            raise HTTPException(status_code=415, detail="Teams transcript must be VTT or DOCX")
+            raise HTTPException(status_code=415, detail="teams_file_required")
         teams_ref, teams_path = upload_target(
             settings.data_dir, meeting_id, teams_suffix, teams=True
         )
@@ -420,28 +417,26 @@ async def retry_meeting(
             )
         ).one_or_none()
     if previous is None:
-        raise HTTPException(404, "Meeting not found")
+        raise HTTPException(404, "meeting_not_found")
     if previous.speaker_mode == "captions":
-        raise HTTPException(409, "Imported captions retain the supplied transcript")
+        raise HTTPException(409, "retry_captions")
     if previous.speaker_mode == "written":
-        raise HTTPException(409, "This written record has no recording to process")
+        raise HTTPException(409, "retry_written")
     provider = (options.analysis_provider if options else None) or previous.analysis_provider
     model = previous.analysis_model if provider == previous.analysis_provider else None
     if options and "analysis_model" in options.model_fields_set:
         model = options.analysis_model
     confirmed = options.confirmed_preview if options else None
     if provider == "codex" and (not confirmed or not model):
-        raise HTTPException(409, "外部分析需要先預覽並確認完整逐字稿。")
+        raise HTTPException(409, "analysis_preview_required")
     if provider != "codex" and confirmed:
-        raise HTTPException(409, "分析服務已變更，請重新選擇。")
+        raise HTTPException(409, "analysis_settings_changed")
     subscription_client, model = await validate_analysis_model(request, provider, model)
     # Serialize the active-job check and insertion, including simultaneous retry clicks.
     begin_write(session)
     meeting = _get_meeting(session, meeting_id)
     if not meeting.media_path and not meeting.transcript_available:
-        raise HTTPException(
-            status_code=409, detail="Neither a transcript nor source media is available"
-        )
+        raise HTTPException(status_code=409, detail="retry_source_missing")
     running = session.scalar(
         select(PipelineJob.id).where(
             PipelineJob.meeting_id == meeting.id,
@@ -449,22 +444,22 @@ async def retry_meeting(
         )
     )
     if running:
-        raise HTTPException(status_code=409, detail="Meeting already has an active job")
+        raise HTTPException(status_code=409, detail="meeting_busy")
     if (meeting.analysis_provider, meeting.analysis_model) != (
         previous.analysis_provider,
         previous.analysis_model,
     ):
-        raise HTTPException(409, "Analysis settings changed. Refresh the meeting and try again.")
+        raise HTTPException(409, "analysis_settings_changed")
     digest = None
     if provider == "transcript" and meeting.transcript_available:
-        raise HTTPException(409, "逐字稿已完成，可直接閱讀或選擇分析服務。")
+        raise HTTPException(409, "transcript_already_complete")
     if provider == "codex":
         if not meeting.transcript_available or not subscription_client or not model:
-            raise HTTPException(409, "請先完成轉錄，再預覽並確認分析內容。")
+            raise HTTPException(409, "transcription_required")
         segments = agent_segments(session, meeting.id)
         digest = consent_hash(meeting, subscription_client, model, segments)
         if not segments or preview_id(session, meeting.id, digest) != confirmed:
-            raise HTTPException(409, "逐字稿、帳號、模型或工作狀態已變更。請重新預覽。")
+            raise HTTPException(409, "analysis_preview_changed")
     speech_config = session.scalar(
         select(PipelineJob.speech_config)
         .where(PipelineJob.meeting_id == meeting.id)
@@ -608,14 +603,18 @@ def export_transcript(
     format_name: str,
     session: Session = Depends(get_session),
     settings: Settings = Depends(get_settings),
+    language: InterfaceLanguage = "zh-TW",
 ) -> Response:
     meeting = _get_meeting(session, meeting_id)
     if meeting.caption_record:
         return export_captions(meeting.caption_record, format_name)
+    unknown = {"en": "Unidentified speaker", "zh-TW": "未辨識講者", "zh-CN": "未识别发言人"}[
+        language
+    ]
     if meeting.written_record:
         if format_name != "md":
             raise HTTPException(404, "This written record is available as Markdown")
-        return export_written_record(meeting)
+        return export_written_record(meeting, unknown)
     if meeting.speaker_mode != SPEECH:
         names = {
             "md": "transcript.md",
@@ -645,9 +644,7 @@ def export_transcript(
         raise HTTPException(404, "Export is not ready")
     rows = (
         {
-            "speaker": (row.speaker.display_name or row.speaker.label)
-            if row.speaker
-            else "未辨識講者",
+            "speaker": (row.speaker.attributed_name if row.speaker else None) or unknown,
             "text": row.text,
             "start": row.start_ms / 1000,
             "end": row.end_ms / 1000,

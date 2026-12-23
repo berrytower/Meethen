@@ -258,7 +258,7 @@ def suggest(
             TranscriptSegment.meeting_id,
             TranscriptSegment.text,
             Meeting.title,
-            func.coalesce(Speaker.display_name, Speaker.label, "").label("speaker"),
+            func.coalesce(Speaker.attributed_name, "").label("speaker"),
             func.coalesce(WrittenRecord.meeting_date, CaptionRecord.meeting_date).label("day"),
         )
         .join(TranscriptSegment.meeting)

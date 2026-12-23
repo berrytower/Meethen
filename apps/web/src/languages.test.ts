@@ -2,6 +2,7 @@ import { describe, expect, test } from 'vitest'
 import { browserLanguage, interfaces, taskLanguage } from './languages'
 import { resources } from './locales/base'
 import { failureMessage, messages, msg } from './messages'
+import { speakerName } from './components/mediaTime'
 import { sensitiveChanges } from './components/revisionText'
 import { minutesMarkdown, type SavedMinutes } from './components/meetingMinutes'
 import i18n from './i18n'
@@ -18,6 +19,23 @@ function signature(locale: object, prefix = ''): string[] {
 }
 
 describe('desk languages', () => {
+  test('caption errors keep cue numbers and never echo untrusted error text', () => {
+    expect(failureMessage('en', 'caption_duration:27')).toBe('Cue 27 must end after it starts.')
+    expect(failureMessage('zh-TW', 'caption_duration:27')).toContain('第 27 段字幕的結束時間')
+    expect(failureMessage('zh-CN', 'caption_duration:27')).toContain('第 27 段字幕的结束时间')
+    for (const code of ['caption_duration', 'caption_empty:0', 'caption_speaker:1 raw error', 'server response']) {
+      expect(failureMessage('en', code, 'Import failed')).toBe('Import failed')
+    }
+  })
+
+  test('only the system placeholder uses the translated speaker fallback', () => {
+    const speaker = { id: 'a', label: '未辨識講者', display_name: null, source: 'manual' }
+    expect(speakerName({ ...speaker, unidentified: true }, 'Unidentified speaker')).toBe('Unidentified speaker')
+    expect(speakerName({ ...speaker, source: 'captions', unidentified: false })).toBe(speaker.label)
+    expect(speakerName({ ...speaker, display_name: 'Lin' })).toBe('Lin')
+    expect(speakerName(null)).toBe('')
+  })
+
   test('script wins over region, user preference order and leaf fallback', () => {
     expect(browserLanguage(['bad@tag', 'ja', 'zh-Hans-HK'])).toBe('zh-CN')
     expect(browserLanguage(['zh-Hant-CN', 'en'])).toBe('zh-TW')

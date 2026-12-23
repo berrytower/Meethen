@@ -27,6 +27,7 @@ interface Speaker {
   label: string
   display_name: string | null
   source: string
+  unidentified?: boolean
 }
 
 export interface MeetingListItem {

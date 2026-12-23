@@ -21,10 +21,10 @@ class Caption:
     overlap: bool = False
 
 
-def _milliseconds(clock: str) -> int:
+def _milliseconds(clock: str, cue: int) -> int:
     match = re.fullmatch(_CLOCK, clock)
     if not match:
-        raise ValueError(f"Invalid timestamp {clock!r}")
+        raise ValueError(f"caption_timing:{cue}")
     hours, minutes, seconds, ms = (int(value or 0) for value in match.groups())
     return ((hours * 60 + minutes) * 60 + seconds) * 1000 + ms
 
@@ -70,7 +70,7 @@ def parse_captions(original: bytes, suffix: str) -> list[Caption]:
     if suffix == ".vtt":
         header = blocks.pop(0)
         if not re.fullmatch(r"WEBVTT(?:[ \t].*)?", header.split("\n")[0]) or "-->" in header:
-            raise ValueError("Expected a WEBVTT header followed by a blank line")
+            raise ValueError("caption_header")
     rows: list[Caption] = []
     cue = 0
     for block in blocks:
@@ -83,21 +83,21 @@ def parse_captions(original: bytes, suffix: str) -> list[Caption]:
         index = 0 if "-->" in lines[0] else 1
         timing = _TIMING.fullmatch(lines[index].strip()) if index < len(lines) else None
         if not timing or any(_TIMING.fullmatch(line.strip()) for line in lines[index + 1 :]):
-            raise ValueError(f"Invalid timing or missing blank line at cue {cue}")
-        start, end = (_milliseconds(clock) for clock in timing.groups())
+            raise ValueError(f"caption_timing:{cue}")
+        start, end = (_milliseconds(clock, cue) for clock in timing.groups())
         if end <= start:
-            raise ValueError(f"Cue {cue} must end after it starts")
+            raise ValueError(f"caption_duration:{cue}")
         turns = _turns("\n".join(lines[index + 1 :]))
         if not turns:
-            raise ValueError(f"Cue {cue} has no text")
+            raise ValueError(f"caption_empty:{cue}")
         for speaker, words in turns:
             if speaker and len(speaker) > 120:
-                raise ValueError(f"Speaker label exceeds 120 characters at cue {cue}")
+                raise ValueError(f"caption_speaker:{cue}")
             rows.append(Caption(cue, start, end, speaker, words))
         if len(rows) > 30_000:
-            raise ValueError("Import up to 30,000 timed passages per file")
+            raise ValueError("caption_limit")
     if not rows:
-        raise ValueError("No timed captions found")
+        raise ValueError("caption_missing")
     # A passage intersects a prior passage or the very next start in time order.
     ordered = sorted(rows, key=lambda row: row.start_ms)
     latest_end = 0

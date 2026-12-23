@@ -1,4 +1,4 @@
-import { msg } from '../messages'
+import { failureMessage, msg } from '../messages'
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -52,8 +52,12 @@ export function WrittenBatchForm({ files, initialCredit = '', initialFolder = ''
   const canStart = processing.canStart || lookupOnly
   const count = (kind: Draft['kind']) => pending.filter(row => row.kind === kind).length
   const media = rows.filter(row => row.kind === 'recording' && !row.result)
-  const message = (key: string) => /^(?:written|captions)\./.test(key) ? t(key)
-    : key === 'written_import_ambiguous' ? t('written.ambiguousImport') : key
+  function message(key: string, kind: Draft['kind']) {
+    if (key === 'written_import_ambiguous') return t('written.ambiguousImport')
+    if (/^(?:written|captions)\.\w+$/.test(key) && i18n.exists(key)) return t(key)
+    const fallback = kind === 'recording' ? 'workspace.uploadFailed' : kind === 'captions' ? 'captions.error' : 'written.error'
+    return failureMessage(en, key, t(fallback))
+  }
   useDraftLeave(busy, msg(en, 'WrittenBatchForm.importInProgress'))
 
   useEffect(() => {
@@ -136,7 +140,7 @@ export function WrittenBatchForm({ files, initialCredit = '', initialFolder = ''
           const result = previous ? { ...await attempt, existing: true } : await attempt
           outcomes[i] = { ...row, result, error: undefined }
         } catch (error) {
-          outcomes[i] = { ...row, error: error instanceof Error ? error.message : t('written.error') }
+          outcomes[i] = { ...row, error: (error instanceof Error && error.message) || 'import_failed' }
         }
         setRows([...outcomes])
       }
@@ -215,7 +219,7 @@ export function WrittenBatchForm({ files, initialCredit = '', initialFolder = ''
             const file = e.currentTarget.files?.[0]
             if (file) void replaceFile(i, file)
           }}/></label>}
-          {(row.error || row.readError) && <p className="wb-upload-error">{message(row.error || (row.kind === 'captions' ? 'captions.invalid' : 'written.fileError'))}</p>}
+          {(row.error || row.readError) && <p className="wb-upload-error">{message(row.error || (row.kind === 'captions' ? 'captions.invalid' : 'written.fileError'), row.kind)}</p>}
         </>}
       </fieldset>
     })}

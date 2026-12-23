@@ -111,7 +111,7 @@ export async function checkMarkdown({ page, origin, width, screenshot }) {
   await expect(reply.getByRole('link')).toHaveAttribute('rel', 'noopener noreferrer')
   await page.evaluate(() => document.fonts.ready)
   await settle(page)
-  expect((await panel.boundingBox()).width).toBe(320)
+  expect((await panel.boundingBox()).width).toBeCloseTo(320, 2)
   const lines = await reply.locator('p').first().evaluate(el => el.clientHeight / parseFloat(getComputedStyle(el).lineHeight))
   expect(lines).toBeCloseTo(2, 1)
   for (const local of [reply.locator('.ai-table'), reply.locator('pre')]) {
@@ -172,7 +172,7 @@ export async function checkReading({ page, origin, rows, account, width, screens
     document.dispatchEvent(new ClipboardEvent('copy', { cancelable: true, clipboardData: data }))
     return data.getData('text/plain')
   })).toBe(quote)
-  await button(choice, '問這句').click()
+  await button(choice, '問 AI 這段').click()
   await expect(page.locator('.minutes-review')).toHaveCount(0)
   await expect(assistant.locator('.mr-selection')).toHaveText(quote)
   const question = assistant.getByRole('textbox', { name: '詢問這場會議' })

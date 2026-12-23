@@ -121,6 +121,42 @@ def assign(client: TestClient, mid: str, ids: list[str], person: str) -> dict[st
     return dict(result.json())
 
 
+def test_written_export_localizes_only_cleared_speakers(client: TestClient) -> None:
+    imported = client.post(
+        "/api/v1/written-records",
+        json={
+            "title": "Speaker labels",
+            "kind": "transcript",
+            "passages": [
+                {"speaker": "Lin", "text": "One."},
+                {"speaker": "未辨識講者", "text": "Two."},
+                {"text": "Three."},
+            ],
+        },
+    ).json()
+    mid = "/api/v1/meetings/" + imported["id"]
+    anchor = client.get(mid + "/transcript").json()[0]["id"]
+    path = mid + "/speakers"
+    preview = client.get(path, params={"anchor": anchor}).json()
+    result = client.post(
+        path,
+        json={
+            "version": preview["version"],
+            "anchor": anchor,
+            "ids": [anchor],
+            "person_id": None,
+            "revision": None,
+        },
+    )
+    assert result.status_code == 200, result.text
+    for language, label in (("en", "Unidentified speaker"), ("zh-CN", "未识别发言人")):
+        text = client.get(mid + "/exports/md", params={"language": language}).text
+        assert f"## § 1 · {label}" in text
+        assert "## § 2 · 未辨識講者" in text
+        assert "## § 3\n" in text
+    assert client.get(path).json()["undo"]["speaker"] is None
+
+
 def test_partitioned_speaker_assignment_and_undo(client: TestClient) -> None:
     mid, ids = seed(10)
     meeting_id = mid.split("/")[-1]

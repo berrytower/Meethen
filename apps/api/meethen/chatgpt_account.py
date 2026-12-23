@@ -58,11 +58,11 @@ async def validate_analysis_model(
 ) -> tuple[str | None, str | None]:
     if provider != "codex":  # Existing meetings and API clients use this stored provider ID.
         if model is not None:
-            raise HTTPException(422, "Choose a ChatGPT model only for subscription analysis.")
+            raise HTTPException(422, "analysis_model_subscription_only")
         return None, None
     client, models = await run_in_threadpool(installation_account(request).catalog)
     if not models or (model is not None and all(item.id != model for item in models)):
-        raise HTTPException(422, "This ChatGPT model is unavailable. Choose another model.")
+        raise HTTPException(422, "analysis_model_unavailable")
     return client, model or models[0].id
 
 

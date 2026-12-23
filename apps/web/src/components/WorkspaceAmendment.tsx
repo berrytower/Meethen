@@ -8,7 +8,7 @@ import { api, ApiError, request } from '../api'
 import { followupPath, listFollowups } from '../followups'
 import { followupCopy } from '../locales/followups'
 import type { ActionItem, TranscriptMatch } from '../types'
-import { sourcePosition } from './mediaTime'
+import { sourcePosition, speakerName } from './mediaTime'
 import './workspace-amendment.css'
 
 const copy = {
@@ -185,7 +185,7 @@ function AmendmentDialog({ source, records, caseId, close }: AmendmentProps & { 
           : original.isError ? <p role="alert">{t('meeting.sourceError')} <button type="button" className="wb-text-button"
             onClick={() => void original.refetch()}>{t('meeting.retry')}</button></p> : <>
             {segments.map(row => <div key={row.id}>
-              <small>{[row.speaker?.display_name || row.speaker?.label, sourcePosition(row)].filter(Boolean).join(' · ')}</small>
+              <small>{[speakerName(row.speaker, t('meeting.unknownSpeaker')), sourcePosition(row)].filter(Boolean).join(' · ')}</small>
               <p>{row.text}</p>
             </div>)}
             {segments.length < ids.length && <p>{c.missing}</p>}

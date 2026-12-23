@@ -18,6 +18,7 @@ from sqlalchemy import (
     LargeBinary,
     String,
     Text,
+    case,
     func,
     select,
 )
@@ -254,6 +255,22 @@ class Speaker(Base):
     display_name: Mapped[str | None] = mapped_column(String(160), nullable=True)
     source: Mapped[str] = mapped_column(String(24), default="unknown")
     meeting: Mapped[Meeting] = relationship(back_populates="speakers")
+
+    # Only an unassigned recording/manual label is a placeholder. A speaker
+    # supplied by a person, written record or caption can have this literal name.
+    attributed_name: Mapped[str | None] = column_property(
+        func.coalesce(
+            func.nullif(display_name, ""),
+            case(
+                (source.in_(("written", "captions", "person")), label),
+                else_=func.nullif(label, "未辨識講者"),
+            ),
+        )
+    )
+
+    @property
+    def unidentified(self) -> bool:
+        return self.attributed_name is None
 
 
 class TranscriptSegment(Base):

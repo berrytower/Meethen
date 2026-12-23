@@ -15,7 +15,7 @@ def transcript_hits() -> Select[
             TranscriptSegment.meeting_id,
             Meeting.title.label("meeting_title"),
             Meeting.created_at.label("meeting_created_at"),
-            func.coalesce(func.nullif(Speaker.display_name, ""), Speaker.label).label("speaker"),
+            Speaker.attributed_name.label("speaker"),
             TranscriptSegment.start_ms,
             TranscriptSegment.text,
             TranscriptSegment.evidence["locator"].as_string().label("locator"),

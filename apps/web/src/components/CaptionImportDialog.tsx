@@ -5,13 +5,14 @@ import { ChevronDown, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { request } from '../api'
+import { failureMessage } from '../messages'
 import { filingPath } from '../caseFolders'
 import { ImportFilePicker } from './ImportFilePicker'
 import { mediaFileTypes } from './meetingFiles'
 import type { FilingCase } from './upload-context'
 
 export function CaptionImportDialog({ onClose, initialFile, initialMedia, filingCase }: { onClose: () => void; initialFile?: File; initialMedia?: File; filingCase?: FilingCase }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const navigate = useNavigate()
   const cache = useQueryClient()
   const dialog = useRef<HTMLDialogElement>(null)
@@ -74,7 +75,7 @@ export function CaptionImportDialog({ onClose, initialFile, initialMedia, filing
           <label className="wb-title-field">{t('captions.attribution')}<input name="attribution" maxLength={1000}/></label>
         </div></details>
       </fieldset>
-      {save.isError && <p className="wb-upload-error" role="alert">{t('captions.error')} {save.error.message}</p>}
+      {save.isError && <p className="wb-upload-error" role="alert">{failureMessage(i18n.resolvedLanguage === 'en', save.error.message, t('captions.error'))}</p>}
       <footer><button className="wb-secondary" type="button" disabled={save.isPending} onClick={onClose}>{t('workspace.cancel')}</button><button className="wb-primary" disabled={save.isPending || !file || !title.trim() || !processing.canStart}>{t(save.isPending ? 'captions.busy' : 'captions.import')}</button></footer>
     </form>
   </dialog>

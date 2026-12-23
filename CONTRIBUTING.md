@@ -1,10 +1,18 @@
-# Contributing to Meethen
+# Report a bug or send a fix
 
-I work on Meethen in my spare time. Bug reports and small pull requests are welcome. I may take a while to reply or review a change, and there is no release schedule. Before investing time in a large change, open an issue to discuss it.
+I maintain Meethen in my spare time. Replies and reviews may take a while, and there is no release schedule.
 
-For a first bug report, try the [two fictional meetings](README.md#try-a-meeting). Include the version or commit, operating system, browser, steps and what you expected to happen. Report sensitive issues [privately](SECURITY.md#report-a-concern-privately).
+## Report a problem
 
-Start with a small, reproducible change. Describe what a person will do differently and how to verify it after reopening the meeting. For changes to stored data or model inputs, include a recovery example and describe what leaves the computer.
+Try reproducing it with the [two fictional meetings](docs/en/operations/samples.md). Include the version or commit, operating system, browser, steps, expected result and what actually happened.
+
+Keep real transcripts, recordings, keys and account details out of public issues. [Report security concerns privately](SECURITY.md#report-a-concern-privately).
+
+## Suggest a change
+
+Small fixes to code or documentation are welcome. For larger changes, open an issue to discuss the idea first.
+
+Describe what a person will do differently and how to verify it after reopening the meeting. For changes to stored data or model inputs, include a recovery example and describe what leaves the computer.
 
 ## Local setup
 

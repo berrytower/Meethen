@@ -24,7 +24,7 @@ export const resources = {
       notFound: '找不到這個頁面', backToMeetings: '回到會議紀錄',
     },
     status: {
-      queued: '等待處理', transcribing: '轉錄中', aligning: '辨識講者中', analyzing: '整理重點中',
+      queued: '等待處理', transcribing: '轉錄中', aligning: '正在對齊講者與逐字稿', analyzing: '整理重點中',
       ready: '已整理', failed: '處理失敗', archived: '已封存', draft: '尚未核對', confirmed: '已核對',
       rejected: '已排除', open: '待完成', in_progress: '進行中', done: '已完成', cancelled: '已取消',
     },
@@ -48,7 +48,7 @@ export const resources = {
       notFound: '找不到这个页面', backToMeetings: '回到会议记录',
     },
     status: {
-      queued: '等待处理', transcribing: '转写中', aligning: '识别发言人中', analyzing: '整理重点中',
+      queued: '等待处理', transcribing: '转写中', aligning: '正在对齐发言人与转写稿', analyzing: '整理重点中',
       ready: '已整理', failed: '处理失败', archived: '已封存', draft: '尚未核对', confirmed: '已核对',
       rejected: '已排除', open: '待完成', in_progress: '进行中', done: '已完成', cancelled: '已取消',
     },
@@ -72,7 +72,7 @@ export const resources = {
       notFound: 'Page not found', backToMeetings: 'Back to meetings',
     },
     status: {
-      queued: 'Queued', transcribing: 'Transcribing', aligning: 'Identifying speakers', analyzing: 'Organizing notes',
+      queued: 'Queued', transcribing: 'Transcribing', aligning: 'Aligning speaker labels with the transcript', analyzing: 'Organizing notes',
       ready: 'Ready', failed: 'Processing failed', archived: 'Archived', draft: 'Not reviewed', confirmed: 'Reviewed',
       rejected: 'Excluded', open: 'To do', in_progress: 'In progress', done: 'Completed', cancelled: 'Cancelled',
     },

@@ -1,4 +1,5 @@
 import { msg } from '../messages'
+import { useTranslation } from 'react-i18next'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -15,7 +16,7 @@ type Passage = { id: string; text: string; start_ms: number | null; end_ms: numb
 type Preview = {
   hint?: VoiceHint | null
   rows: Passage[]; version: string; person_id: string | null; media: boolean; captions: boolean
-  undo: { id: string; speaker: string; count: number } | null; voice: boolean; diarization: boolean
+  undo: { id: string; speaker: string | null; count: number } | null; voice: boolean; diarization: boolean
 }
 type History = {
   more: boolean
@@ -106,6 +107,7 @@ function PersonHistory({ person, en, caseId, refresh, close }: Props & { person:
 function SpeakerPanel({ en, anchor, mid, preview, person, people, select, refresh, caseId, hints }: Props & {
   preview: Preview; person?: Person; people: Person[]; select: (id: string) => void; refresh: () => void
 }) {
+  const { t } = useTranslation()
   const [selected, choose] = useState(anchor ? [anchor] : [])
   const [timing, confirm] = useState(false)
   const [listen, play] = useState<Passage>()
@@ -199,7 +201,7 @@ function SpeakerPanel({ en, anchor, mid, preview, person, people, select, refres
       {report.warning && (msg(en, 'PeopleDialog.samplingUnavailable'))}</p>}
     {(action.isError || check.isError) && <p role="alert">{msg(en, 'PeopleDialog.couldNotCompleteCheckTheModelOr')}</p>}
     {undo && <button className="wb-text-button" disabled={pending} onClick={() => action.mutate('undo')}>
-      {msg(en, 'PeopleDialog.undoLastAssignment')} · {undo.speaker} · {undo.count}
+      {msg(en, 'PeopleDialog.undoLastAssignment')} · {undo.speaker ?? t('meeting.unknownSpeaker')} · {undo.count}
     </button>}
   </>
 }

@@ -6,7 +6,7 @@ export const intakeCopy = {
     file: (n: number) => '加入 ' + n + ' 場紀錄',
     changed: '案件剛有變更。請更新名單，再確認要加入哪些紀錄。', refresh: '更新案件名單',
     failure: '無法完成歸檔。這批已匯入的紀錄仍在會議清單，可從這裡重試。', noCase: '這個案件已無法開啟。請另選目的案件。',
-    count: (before: number, added: number) => '本案已收錄 ' + before + ' 場，本次新增 ' + added + ' 場。',
+    count: (before: number, added: number) => '本案已收錄 ' + before + ' 場，本次將新增 ' + added + ' 場。',
     result: (n: number) => '已將所選的 ' + n + ' 場紀錄列入本案。',
   },
   cn: {
@@ -16,7 +16,7 @@ export const intakeCopy = {
     file: (n: number) => '加入 ' + n + ' 场记录',
     changed: '案件刚有变更。请更新名单，再确认要加入哪些记录。', refresh: '更新案件名单',
     failure: '无法完成归档。这批已导入的记录仍在会议清单，可从这里重试。', noCase: '这个案件已无法打开。请另选目的案件。',
-    count: (before: number, added: number) => '本案已收录 ' + before + ' 场，本次添加 ' + added + ' 场。',
+    count: (before: number, added: number) => '本案已收录 ' + before + ' 场，本次将添加 ' + added + ' 场。',
     result: (n: number) => '已将所选的 ' + n + ' 场记录列入本案。',
   },
   en: {
@@ -25,8 +25,8 @@ export const intakeCopy = {
     create: 'Create a new case with these records', retry: 'Retry', loading: 'Loading case and meeting records…', saving: 'Filing…',
     file: (n: number) => 'Add ' + n + (n === 1 ? ' meeting' : ' meetings'),
     changed: 'This case changed. Refresh the list and review your selection.', refresh: 'Refresh case membership',
-    failure: 'Filing could not finish. Your imported meetings are in the archive and you can retry here.', noCase: 'This case is unavailable. Choose another destination.',
-    count: (before: number, added: number) => before + ' meetings in the case · ' + added + ' to add',
+    failure: 'Could not add these meetings to the case. The imported records are still in Meetings. Try again here.', noCase: 'This case is unavailable. Choose another destination.',
+    count: (before: number, added: number) => before + (before === 1 ? ' meeting' : ' meetings') + ' in the case · ' + added + ' to add',
     result: (n: number) => 'Filed ' + n + (n === 1 ? ' selected meeting.' : ' selected meetings.'),
   },
 }

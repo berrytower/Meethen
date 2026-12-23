@@ -208,7 +208,11 @@ async def record(
     session: Session = Depends(get_session),
 ) -> Meeting:
     if not engine.available():
-        raise HTTPException(503, "model_unavailable")
+        # A local retry can reuse the ID of an upload whose reply was lost.
+        # Keep that request recoverable if it was already committed.
+        if session.get(PipelineJob, str(request_id)):
+            raise HTTPException(503, "model_unavailable")
+        raise HTTPException(503, "speech_upload_rejected")
     name = safe_name(media.filename, "")
     suffix = Path(name).suffix.lower()
     if suffix not in MEDIA_EXTENSIONS:

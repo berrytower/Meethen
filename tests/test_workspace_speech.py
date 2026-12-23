@@ -135,6 +135,37 @@ def upload(
     return str(response.json()["id"])
 
 
+def test_upload_refusal_is_distinct_from_start_failure_after_commit(
+    workspace: tuple[TestClient, SpeechJobs],
+) -> None:
+    client, _ = workspace
+    key = str(uuid4())
+
+    def submit():
+        return client.post(
+            BASE + "/recordings",
+            files={"media": ("sample.wav", b"sample")},
+            data={**LOCAL, "request_id": key},
+        )
+
+    service: SpeechService = client.app.state.speech  # type: ignore[attr-defined]
+    with patch.object(service, "available", return_value=False):
+        rejected = submit()
+    assert rejected.status_code == 503
+    assert rejected.json()["detail"] == "speech_upload_rejected"
+    assert client.get(BASE + "/jobs/" + key).status_code == 404
+
+    with patch.object(service, "start", side_effect=HTTPException(503, "model_unavailable")):
+        uncertain = submit()
+    assert uncertain.status_code == 503
+    assert uncertain.json()["detail"] == "model_unavailable"
+    with patch.object(service, "available", return_value=False):
+        retry = submit()
+    assert retry.status_code == 503
+    assert retry.json()["detail"] == "model_unavailable"
+    assert client.get(BASE + "/jobs/" + key).status_code == 200
+
+
 def test_speech_is_local_opt_in_and_job_ids_are_idempotent(
     workspace: tuple[TestClient, SpeechJobs],
 ) -> None:

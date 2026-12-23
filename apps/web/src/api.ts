@@ -1,3 +1,4 @@
+import type { Locale } from './languages'
 import type { AccountAction, ActionItem, ActionRevision, AnalysisModel, AnalysisPreview, AnalysisProvider, ChatGPTAccount, Decision, MeetingDetail, MeetingListItem, TranscriptMatch, TranscriptSegment, TranscriptWindow } from './types'
 
 const API = '/api/v1'
@@ -139,4 +140,5 @@ export const api = {
 }
 
 export const mediaUrl = (meetingId: string) => `${API}/meetings/${meetingId}/media`
-export const exportUrl = (meetingId: string, format: string) => `${API}/meetings/${meetingId}/exports/${format}`
+export const exportUrl = (meetingId: string, format: string, language?: Locale) =>
+  `${API}/meetings/${meetingId}/exports/${format}` + (language ? '?language=' + language : '')

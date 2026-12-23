@@ -147,9 +147,9 @@ _QUESTIONS = {
         "zh-CN": "同一件事的状态有两种说法，哪一个有确认依据？",
     },
     "approval": {
-        "zh-TW": "筆記提到已核准，原文仍有待決事項。後來核准了哪些範圍，依據在哪裡？",
-        "en": "The notes mention approval, but the passage leaves a decision open. Which scope was approved, and where was it recorded?",
-        "zh-CN": "笔记提到已批准，原文仍有待决事项。后来批准了哪些范围，依据在哪里？",
+        "zh-TW": "筆記寫著已核准，這段原文還沒定案。後來有核准的紀錄嗎？如果有，核准的範圍是什麼？",
+        "en": "The notes say this was approved. The passage leaves the decision open. Is there a later record of approval? If so, what does it cover?",
+        "zh-CN": "笔记里写的是已批准，这段原文里还没定下来。后来有批准记录吗？如果有，批准的范围是什么？",
     },
     "value": {
         "zh-TW": "兩處記載的數值不同，哪個數值適用？",

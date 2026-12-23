@@ -120,7 +120,9 @@ def test_failed_analysis_can_retry_from_transcript_and_preserves_review(
 
         assert client.post(path + "/retry", json=confirm("obsolete")).status_code == 422
         assert client.post(path + "/retry", json=confirm("model-a")).status_code == 200
-        assert client.post(path + "/retry").status_code == 409
+        rejected = client.post(path + "/retry")
+        assert rejected.status_code == 409
+        assert rejected.json()["detail"] == "analysis_preview_required"
         runner.run(meeting_id, queued_job())
         detail = client.get(path).json()
         assert detail["analysis_provider"] == "codex"
@@ -134,7 +136,9 @@ def test_failed_analysis_can_retry_from_transcript_and_preserves_review(
                 "rationale": "Checked against the transcript.",
             },
         ).json()
-        assert client.post(path + "/retry").status_code == 409
+        rejected = client.post(path + "/retry")
+        assert rejected.status_code == 409
+        assert rejected.json()["detail"] == "analysis_preview_required"
         assert client.post(path + "/retry", json=confirm("model-a")).status_code == 200
         runner.run(meeting_id, queued_job())
         assert client.post(path + "/retry", json=confirm("model-b")).status_code == 200

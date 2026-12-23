@@ -9,6 +9,7 @@ import { useTranslation } from 'react-i18next'
 import type { AnalysisProvider } from '../types'
 import { AnalysisProviderField } from './AnalysisProviderField'
 import { api } from '../api'
+import { failureMessage } from '../messages'
 import { filingPath } from '../caseFolders'
 import type { FilingCase } from './upload-context'
 import { isRecordingFile, mediaFileTypes } from './meetingFiles'
@@ -115,7 +116,7 @@ export function UploadDialog({ initialFile, filingCase, onClose }: { initialFile
       </fieldset>
       <p className="wb-upload-local-note"><LockKeyhole size={16}/>{t('workspace.localUploadNote')}</p>
       {error && <p className="wb-upload-error" role="alert">{error}</p>}
-      {mutation.isError && <div className="wb-upload-error" role="alert"><p>{t('workspace.uploadFailed')}</p><details><summary>{t('workspace.errorDetails')}</summary><p>{mutation.error.message}</p></details></div>}
+      {mutation.isError && <div className="wb-upload-error" role="alert">{failureMessage(i18n.resolvedLanguage === 'en', mutation.error.message, t('workspace.uploadFailed'))}</div>}
       {isPending && <p className="wb-upload-pending" role="status">{t('workspace.uploadPending')}</p>}
       <footer><button type="button" className="wb-secondary" onClick={dismiss} disabled={isPending}>{t('workspace.cancel')}</button><button type="submit" className="wb-primary" disabled={isPending || !file}>{t(isPending ? 'workspace.uploading' : provider === 'transcript' ? 'meeting.startTranscript' : 'workspace.startProcessing')}{!isPending && <ArrowRight size={18}/>}</button></footer>
     </form>

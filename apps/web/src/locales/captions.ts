@@ -10,12 +10,12 @@ const zh = {
 }
 const cn: typeof zh = {
   onlyAudio: '只看有原音', playable: '有原音', textOnly: '仅字幕', noAudioResults: '没有符合的有声会议', clearAudio: '显示所有会议',
-  open: '导入字幕', heading: '导入时间轴字幕', close: '关闭字幕导入', file: '字幕档（VTT 或 SRT）',
+  open: '导入字幕', heading: '导入时间轴字幕', close: '关闭字幕导入', file: '字幕文件（VTT 或 SRT）',
   intro: '保留字幕的原话、发言人与时间。附上对应的录音，就能从任一句开始听。',
   recording: '对应的录音（选填）', attribution: '来源与授权署名', source: '原始来源网址',
   import: '导入字幕', busy: '导入中…', error: '导入失败。可保留已选的文件再试。',
-  invalid: '请选择 UTF-8 编码的 VTT 或 SRT 字幕档，大小在 4 MiB 以内。',
-  archive: '时间轴字幕', export: '下载原字幕档', listen: '从 {{time}} 开始听', overlap: '字幕时段重叠',
+  invalid: '请选择 UTF-8 编码的 VTT 或 SRT 字幕文件，大小在 4 MiB 以内。',
+  archive: '时间轴字幕', export: '下载原字幕文件', listen: '从 {{time}} 开始听', overlap: '字幕时段重叠',
   pause: '暂停回听 {{time}}', playError: '目前无法回听这一段，请检查录音播放器。', originalTab: '时间轴字幕', sourceLink: '打开原始来源',
 }
 const en: typeof zh = {

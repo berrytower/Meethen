@@ -72,16 +72,16 @@ async def create_caption_record(
     filename = PureWindowsPath(captions.filename or "").name
     suffix = Path(filename).suffix.lower()
     if suffix not in {".srt", ".vtt"}:
-        raise HTTPException(415, "Choose a WebVTT (.vtt) or SubRip (.srt) caption file")
+        raise HTTPException(415, "caption_format")
     if len(filename) > 240 or any(ord(char) < 32 for char in filename):
-        raise HTTPException(422, "Invalid caption filename")
+        raise HTTPException(422, "caption_filename")
     original = await captions.read(MAX_CAPTION_BYTES + 1)
     if len(original) > MAX_CAPTION_BYTES:
-        raise HTTPException(413, "Caption files must be 4 MiB or smaller")
+        raise HTTPException(413, "caption_size")
     try:
         rows = parse_captions(original, suffix)
     except UnicodeDecodeError as error:
-        raise HTTPException(422, "Save the caption file as UTF-8 and try again") from error
+        raise HTTPException(422, "caption_encoding") from error
     except ValueError as error:
         raise HTTPException(422, str(error)) from error
 
@@ -96,11 +96,11 @@ async def create_caption_record(
             media_name = safe_name(media.filename, "recording")
             media_suffix = Path(media_name).suffix.lower()
             if media_suffix not in MEDIA_EXTENSIONS:
-                raise HTTPException(415, "Unsupported media format")
+                raise HTTPException(415, "unsupported_media")
             media_ref, media_path = upload_target(settings.data_dir, meeting_id, media_suffix)
             media_hash = await save_upload(media, media_path, settings.max_upload_mb * 1024 * 1024)
             if not media_path.stat().st_size:
-                raise HTTPException(422, "The recording is empty")
+                raise HTTPException(422, "empty_media")
         title = (title or "").strip() or Path(filename).stem
         url = str(source_url) if source_url else None
         attribution = (attribution or "").strip() or None

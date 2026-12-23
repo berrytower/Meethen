@@ -1,10 +1,14 @@
+import json
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 
 from fastapi.testclient import TestClient
-from meethen.db import SessionLocal
+from meethen import written_records
+from meethen.db import Base, SessionLocal
 from meethen.main import app
 from meethen.models import Meeting, PipelineJob, WrittenRecord
-from sqlalchemy import select
+from sqlalchemy import create_engine, select
+from sqlalchemy.orm import Session
 
 URL = "/api/v1/written-records"
 MEETINGS = "/api/v1/meetings"
@@ -72,7 +76,9 @@ def test_written_import_keep_original_and_export_without_media() -> None:
             assert value in export.text
         assert "00:00" not in export.text
         assert client.get(f"{MEETINGS}/{meeting_id}/exports/srt").status_code == 404
-        assert client.post(f"{MEETINGS}/{meeting_id}/retry").status_code == 409
+        rejected = client.post(f"{MEETINGS}/{meeting_id}/retry")
+        assert rejected.status_code == 409
+        assert rejected.json()["detail"] == "retry_written"
         with SessionLocal() as db:
             assert not db.scalar(select(PipelineJob.id).where(PipelineJob.meeting_id == meeting_id))
         assert client.delete(f"{MEETINGS}/{meeting_id}/permanent").status_code == 204
@@ -163,6 +169,11 @@ def test_language_samples_are_separate_idempotent_and_search_retains_originals()
             assert [row["id"] for row in again] == ids and all(row["existing"] for row in again)
             first, last = [client.get(f"{MEETINGS}/{mid}/transcript").json() for mid in ids]
             assert approval in first[2]["text"] and proposal in last[4]["text"]
+            if language == "en":
+                assert "finished testing" in first[0]["text"]
+                assert "Banqiao and Xindian" in last[1]["text"]
+                assert "all stores in Taiwan" in last[2]["text"]
+                assert "equipment for the pickup area" in last[5]["text"]
         assert len({mid for group in sets.values() for mid in group}) == 6
         assert [row["id"] for row in client.post(sample).json()] == sets["zh-TW"]
         assert client.post(sample + "?language=ja").status_code == 422
@@ -175,3 +186,39 @@ def test_language_samples_are_separate_idempotent_and_search_retains_originals()
         query = {"meeting_ids": sets["zh-CN"], "q": "試點"}
         hits = client.post("/api/v1/workspace/search", json=query).json()["items"]
         assert hits and all("试点" in row["hit"]["text"] for row in hits)
+
+
+def test_updated_english_samples_reopen_originals_without_replacing_edits() -> None:
+    path = Path(written_records.__file__).with_name("samples") / "store-pilot.en.json"
+    first, second = json.loads(path.read_text(encoding="utf-8"))
+    first["title"] = "Store pickup pilot"
+    second["title"] = "Pickup progress review"
+    first["passages"][0]["text"] = (
+        "Online ordering and in-store pickup passed our tests. Which stores should run the pilot?"
+    )
+    for index, text in {
+        1: "Both stores have the pickup checklist. They’re still working on the shift schedule.",
+        2: "Customers at other stores have asked about pickup. I propose expanding the pilot nationwide.",
+        4: "We won’t vote on expanding the pilot today. Sales, please bring a cost estimate to our next meeting.",
+        5: "I’ll list staffing and equipment costs separately.",
+    }.items():
+        second["passages"][index]["text"] = text
+
+    engine = create_engine("sqlite://")
+    Base.metadata.create_all(engine)
+    with Session(engine) as session:
+        old = [
+            written_records.import_record(session, written_records.RecordImport.model_validate(row))
+            for row in (first, second)
+        ]
+        edited = session.get(Meeting, old[0].id)
+        assert edited
+        edited.title = "My pilot"
+        edited.summary = "Keep this note"
+        session.commit()
+
+        reopened = written_records.import_store_pilot(session, "en")
+        assert [r.id for r in reopened] == [r.id for r in old]
+        assert all(r.existing for r in reopened)
+        assert edited.title == "My pilot" and edited.summary == "Keep this note"
+        assert edited.segments[0].text == first["passages"][0]["text"]

@@ -18,8 +18,11 @@ export function msg(language: boolean | Locale, key: keyof typeof messages, valu
   return i18n.t(key, { lng: typeof language === 'boolean' ? uiLanguage(language) : language, ns: 'labels', keySeparator: false, replace: values })
 }
 
-// Stored messages may be from another locale or an older service. Only show known codes.
-export function failureMessage(language: boolean | Locale, code: string | null): string {
+// An import may include a cue number. Never echo raw provider or validation text.
+export function failureMessage(language: boolean | Locale, code: string | null, fallback?: string): string {
+  const cue = /^caption_(timing|duration|empty|speaker):([1-9]\d{0,4})$/.exec(code ?? '')
+  if (cue) return msg(language, `captionCue.${cue[1]}` as MessageKey, { cue: cue[2] })
   const key = 'error.' + code
-  return msg(language, Object.hasOwn(messages, key) ? key as MessageKey : 'error.processing_failed')
+  if (Object.hasOwn(messages, key)) return msg(language, key as MessageKey)
+  return fallback ?? msg(language, 'error.processing_failed')
 }

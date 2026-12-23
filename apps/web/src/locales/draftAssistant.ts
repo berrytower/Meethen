@@ -45,7 +45,7 @@ export const draftCopy = {
     cancelled: '已停止等待。已送出的内容无法撤回。', review: '重新预览原话', draft: '建议草稿', follow: '下一步',
     basis: '逐项依据', fact: '依据', caution: '限制', original: '查看原话（新标签页）', inspect: '引文对应 AI 原稿。',
     restart: '重选原话', discard: '放弃修改并重选', keep: '继续编辑',
-    copy: '拷贝草稿', copied: '已拷贝草稿。', manual: '无法自动拷贝，请选取草稿手动拷贝。',
+    copy: '复制草稿', copied: '已复制草稿。', manual: '自动复制失败，请选中草稿后手动复制。',
     stale: '原话已变更、偏好已更新或预览已过期。请重新预览并确认。', busy: '模型忙碌或已达用量上限，请稍后再试。', offline: '目前无法连接拟稿，请稍后再试。',
     accountChanged: '账号、授权或模型已变更。请重新预览并确认。', expired: '模型授权失效，请重新连接。手稿未变动。',
     modelsUnavailable: '暂时无法获取所选模型。请稍后重新预览，或继续手写。',

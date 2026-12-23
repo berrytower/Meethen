@@ -78,7 +78,7 @@ test('retry with the selected local captions and listen from a fractional timest
   const submit = form.getByRole('button', { name: 'Import captions' })
   expect(submit).toBeEnabled()
   fireEvent.submit(submit.closest('form')!)
-  expect(await form.findByRole('alert')).toHaveTextContent('Try again')
+  expect(await form.findByRole('alert')).toHaveTextContent('Import failed. Your files are still selected.')
   fireEvent.submit(submit.closest('form')!)
   const listen = await screen.findByRole('button', { name: 'Listen from 00:02.875' })
   expect(fetch.mock.calls.map(call => call[0])).toEqual(['/api/v1/caption-records', '/api/v1/caption-records'])

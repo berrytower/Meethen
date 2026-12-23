@@ -132,10 +132,14 @@ def previous_written(session: Session, payload: RecordImport, digest: str) -> Re
     return None
 
 
-def import_record(session: Session, payload: RecordImport) -> RecordImported:
+def import_record(
+    session: Session, payload: RecordImport, *, previous_sample: str | None = None
+) -> RecordImported:
     """The caller holds the write transaction, including for a multi-meeting sample."""
     digest = _import_digest(payload)
     previous = previous_written(session, payload, digest)
+    if not previous and previous_sample:
+        previous = previous_written(session, payload, previous_sample)
     if previous:
         return previous
 
@@ -225,6 +229,14 @@ def create_written_record(
     return result
 
 
+# Only the built-in sample loader may reopen a prior translation. Ordinary
+# file imports still match the exact supplied content, even on these dates.
+_PREVIOUS_ENGLISH_SAMPLES = {
+    "2026-05-06": "ec815ffbd285ed5216b7c8de75329d376d7bb6830aa35dd1471d7318ea649751",
+    "2026-05-13": "826fe9883d7371d7973308b86ddb6bd5b53928c89f4e13e917cfce3b6d869261",
+}
+
+
 @router.post("/samples/store-pilot")
 def import_store_pilot(
     session: Session = Depends(get_session), language: InterfaceLanguage = "zh-TW"
@@ -235,12 +247,21 @@ def import_store_pilot(
         RecordImport.model_validate(row) for row in json.loads(path.read_text(encoding="utf-8"))
     ]
     begin_write(session)
-    result = [import_record(session, record) for record in records]
+    result = [
+        import_record(
+            session,
+            record,
+            previous_sample=_PREVIOUS_ENGLISH_SAMPLES.get(str(record.meeting_date))
+            if language == "en"
+            else None,
+        )
+        for record in records
+    ]
     session.commit()
     return result
 
 
-def export_written_record(meeting: Meeting) -> Response:
+def export_written_record(meeting: Meeting, unknown: str) -> Response:
     record = meeting.written_record
     assert record is not None
     lines = [f"# {meeting.title}", ""]
@@ -251,9 +272,8 @@ def export_written_record(meeting: Meeting) -> Response:
     if record.attribution:
         lines.extend([record.attribution, ""])
     for segment in meeting.segments:
-        heading = " · ".join(
-            s for s in (segment.locator, segment.speaker.label if segment.speaker else None) if s
-        )
+        speaker = (segment.speaker.attributed_name or unknown) if segment.speaker else None
+        heading = " · ".join(s for s in (segment.locator, speaker) if s)
         lines.extend([f"## {heading}", "", segment.text, ""])
         if segment.source_url and segment.source_url != record.source_url:
             lines.extend([segment.source_url, ""])

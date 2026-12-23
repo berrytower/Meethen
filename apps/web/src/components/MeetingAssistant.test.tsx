@@ -186,7 +186,7 @@ test('a multi-passage highlight sends only the selected words and local referenc
   Object.defineProperty(Range.prototype,'getBoundingClientRect',{ configurable:true, value:() => new DOMRect() })
   try {
     fireEvent.mouseUp(paragraphs[1])
-    click('問這句')
+    click('問 AI 這段')
   } finally {
     selection.removeAllRanges()
     if (rect) Object.defineProperty(Range.prototype,'getBoundingClientRect',rect)

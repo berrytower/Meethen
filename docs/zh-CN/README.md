@@ -4,31 +4,19 @@
 
 **把精力留给真正值得做的事。**
 
-Meethen 是一款以本地存储为主的个人会议工作台。你可以对照发言原文写笔记，把一句话变成待办。下次开会时，再查一查上次到底定了什么，后来又有哪些变化。
+Meethen 帮你在本地整理会议记录。你可以边看转写稿边记笔记，直接把需要跟进的事加到待办里。下次开会前，点开待办就能找到当时那段话。
 
-**v0.1.0 开发预览版**　这是我利用业余时间维护的个人项目。欢迎试用、反馈问题或提交小改动。更新没有固定计划，回复和审阅可能需要一些时间。
-
-[在 Windows 上运行](#start) · [试用两场会议](#sample) · [录音和 AI](#services) · [数据与备份](#data)
-
-## 两家门店获批，其他门店呢？
-
-5 月 6 日，会议批准在两家门店开展试点。一周后，销售提议推广到全台门店。主持人请销售先补充成本估算，当天没有表决。搜索“试点”，就能找到这几句原话。
-
-下图使用简体中文界面和内置的两场示例会议。切换界面时，原文、笔记和待办都保留原来的文字。
+**v0.1.0 开发预览版** · [在 Windows 上运行](#start) · [试用两场示例会议](#sample) · [操作指南](#guide)
 
 ![门店自提进度会的发言，旁边是已批准事项和待确认问题](../images/zh-CN/meeting.png)
-
-| [查找两场会议的原话](../images/zh-CN/search.png) | [从待办查回原始交办记录](../images/zh-CN/task.png) |
-| --- | --- |
-| ![在会议记录中搜索两家门店](../images/zh-CN/search.png) | ![成本估算的进度和原话](../images/zh-CN/task.png) |
 
 <a id="start"></a>
 
 ## 在 Windows 上运行
 
-安装 Python 3.12、uv、Node.js 22 和 pnpm 10.30.1。首次安装需要联网下载依赖。试用文字示例无需账号、API 密钥或 GPU。
+试用示例无需账号、API 密钥或 GPU。请在自己的电脑上使用，只允许本机访问。
 
-将源码 ZIP 完整解压，进入包含 `pyproject.toml` 的文件夹，打开 PowerShell。首次安装或更新时执行以下命令。更新前请先[备份](#data)。
+**首次安装**　准备 Python 3.12、uv、Node.js 22 和 pnpm 10.30.1。完整解压源码 ZIP 或克隆仓库，在含有 `pyproject.toml` 的文件夹打开 PowerShell。首次安装需要联网。
 
 ```powershell
 uv sync --frozen
@@ -36,49 +24,36 @@ pnpm --dir apps/web install --frozen-lockfile
 pnpm --dir apps/web build
 ```
 
-以后每次启动只需运行这一行。
+**每次启动**　在同一文件夹执行以下命令，核对终端显示的网址和数据库，再打开[我的工作台](http://127.0.0.1:8411/desk)。
 
 ```powershell
 .\.venv\Scripts\python.exe -m meethen.text_workspace
 ```
 
-核对终端显示的网址和数据库位置，再打开[我的工作台](http://127.0.0.1:8411/desk)。界面默认跟随浏览器。点击侧栏顶部 Meethen 旁的语言图标，可选择 **简体中文**、繁體中文或 English。只在自己的电脑上使用，请勿向公网或局域网开放。
+退出前先保存各标签页的修改，等后台任务完成，再回到终端按 Ctrl+C。
 
 <a id="sample"></a>
 
-## 试用两场会议
+## 有人提议扩大试点，会上通过了吗？
 
-选择 **加入会议 → 粘贴文字记录 → 试用示例会议 → 加入这两场会议**，即可打开截图中的[两场虚构会议](../../apps/api/meethen/samples/store-pilot.zh-CN.json)。示例跟随界面语言。同一语言重复加入会沿用已有记录，切换语言后可另外加入对应的版本。
+在工作台选择 **加入会议 → 粘贴文字记录 → 试用示例会议 → 加入这两场会议**。
 
-1. 打开[搜索与 AI 问答](http://127.0.0.1:8411/workspace)，搜索“试点”。对照第一场的第 3 段和第二场的第 5 段，确认只有板桥和新店获批，开始日期还没定。要重现深色截图中的结果，打开 **会议记录 → 转写稿原话**，搜索“两家”。查找中文时也会在本地尝试另一种字形，请回到原文核对人名和用词。
-2. 打开第二场会议第 5 段的 **段落工具 → 创建待办**，填入“补充扩大试点的人力和设备成本估算”，点击 **确认创建正式待办**。进入[待办事项](http://127.0.0.1:8411/followups)，展开 **记录进度**，写下进度并点击 **保存进度**。展开 **原始交办与历程**，就能查回原话。
-3. 回到第二场会议，选择 **自己写笔记**，记下结论并点击 **保存修改**。保存所有标签页中的修改，等后台任务完成，回到终端按 Ctrl+C 停止服务。重新启动后，检查笔记和待办进度。导出 Markdown 时可另选标题和标签的语言，原文和笔记不会被翻译。
+搜索“试点”，对照两场会议的原话，再把第二场提到的“补充成本估算”加到待办里。[跟着截图操作](operations/samples.md)
 
-<a id="services"></a>
+<a id="guide"></a>
 
-## 录音和 AI
+## 操作指南
 
-- 可以直接导入 TXT、Markdown、VTT 或 SRT 文件。只有一份字幕和一份同名录音时会自动配对，配对后使用字幕，跳过转写。
-- 在 [系统与数据](http://127.0.0.1:8411/system) 分别连接文字和语音服务，在 [个人化](http://127.0.0.1:8411/preferences) 选择默认模型。AI 校对、整理和问答需要文字模型。没有字幕的录音需要语音识别服务。录音语言默认自动识别，可手动指定。
-- **中文转写稿字形** 可保留识别结果或选择简体、繁体，只影响新转写。新工作库根据首次使用的界面选择字形，英文界面保留识别结果。旧工作库沿用原有的繁体处理。以后切换界面不会改变这个设置。
-- **AI 回复语言** 默认跟随界面。可在个人化中指定语言或跟随原文，在模型选择器中单独调整本次任务。原文混杂或不明确时，模型会收到使用本次任务语言的提示。请求内容有变动时，请重新核对预览。实际效果取决于模型。
-- 使用远程文字模型时，所选内容、写作偏好和术语等会发送给服务商。远程转写会分段发送完整音轨。远程复听默认关闭，开启后会发送音频片段、对应文字和附近的上下文，范围可能超出所选段落。服务可能收费。
-- 复听和跨会议声音比对仍属实验功能。采用人名、数字和决议前请核对原文。更多细节见[录音部署说明（繁体中文）](../zh-TW/operations/recording.md)和[数据范围说明（繁体中文）](../zh-TW/guide/ai-drafts.md)。
+| 我想做什么 | 从这里开始 |
+| --- | --- |
+| 导入自己的资料 | [粘贴文字或批量导入](guide/import.md) · [配对字幕](guide/import.md#batch) · [转写录音或视频](guide/import.md#speech) |
+| 整理会议记录 | [写笔记](guide/notes.md) · [校对转写稿](guide/notes.md#check) · [核对 AI 整理稿](guide/notes.md#draft) · [导出 Markdown](guide/notes.md#export) |
+| 跟进工作 | [跨会议搜索](operations/samples.md#search) · [更新待办](operations/samples.md#tasks) · [对照历史记录](operations/samples.md#compare) |
+| <a id="services"></a>使用语音或 AI | [连接服务](guide/preferences.md#services) · [设置语言](guide/preferences.md#languages) · [向 AI 提问](guide/notes.md#chat) |
+| <a id="data"></a>管理本地数据 | [数据位置](guide/backup.md#location) · [备份与恢复](guide/backup.md) · [删除录音](guide/import.md#remove) |
 
-<a id="data"></a>
+文字、字幕、笔记、搜索和待办可在本地使用。语音转写和 AI 需另接服务，使用远程服务前请[核对发送内容](guide/preferences.md#privacy)。原音复听和声音比对仍属实验功能。
 
-## 数据与备份
+这是我利用业余时间维护的个人项目，没有固定更新计划。预览版的数据格式可能变化，升级前请[先备份](guide/backup.md)。Linux 和 macOS 尚未充分测试。
 
-默认数据目录是源码目录旁的 `Meethen-data`，数据库在 `workspace/meethen.db`。界面和数据格式可能变化。更新前保存修改并停止所有写入，使用一个尚不存在的备份目录。以下命令适用于默认配置。
-
-```powershell
-$copy = '../Meethen-data/backups/before-upgrade'
-.\.venv\Scripts\python.exe -m meethen.backup create $copy --desk
-.\.venv\Scripts\python.exe -m meethen.backup verify $copy
-```
-
-**备份未加密。** 备份可能包含会议、录音、笔记和连接标识符。请妥善保管，并在另一块磁盘上留一份。自定义路径与恢复步骤见[备份指南（繁体中文）](../zh-TW/guide/backup.md)。
-
-本版主要面向 Windows 单人使用，Linux 和 macOS 尚未充分验证。反馈问题请使用虚构数据，不要公开真实录音、逐字稿、账号或密钥。安全问题请[私下报告（英文）](../../SECURITY.md#report-a-concern-privately)。
-
-[贡献指南（英文）](../../CONTRIBUTING.md) · [MIT 许可](../../LICENSE) · [第三方声明（英文）](../../THIRD_PARTY.md)
+[反馈问题或提交修改（英文）](../../CONTRIBUTING.md) · [私下报告安全问题（英文）](../../SECURITY.md#report-a-concern-privately) · [MIT 许可](../../LICENSE) · [第三方声明](../../THIRD_PARTY.md)

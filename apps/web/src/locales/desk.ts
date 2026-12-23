@@ -30,7 +30,7 @@ const cn: typeof zh = {
   returnDesk: '回到我的工作台', returnCase: '回到案件夹', returnNamed: '回到案件夹「{{name}}」',
   note: '案件备忘', noteHint: '下次从哪里接？还有哪些原话要确认？',
   meetings: '本案会议', choose: '选择本案会议', filterMeetings: '依会议名称筛选',
-  selected: '已选 {{count}} 场', noMeetings: '本案还没有会议。', noAvailable: '还没有会议记录。', noMatching: '找不到符合的会议，请换个关键字。',
+  selected: '已选 {{count}} 场', noMeetings: '本案还没有会议。', noAvailable: '还没有会议记录。', noMatching: '没有匹配的会议，请换个关键词。',
   media: '有原音', noMedia: '无原音', audioUnknown: '原音状态未知', count: '{{count}} 场会议',
   fromMeeting: '从这场会议创建案件夹',
   emptyCases: '创建案件夹，把同一项目的会议和备忘放在一起。',
@@ -42,7 +42,7 @@ const cn: typeof zh = {
   moreCases: '显示更多案件夹', related: '相关案件夹', meetingCases: '收录本场会议的案件夹',
   save: '保存', saving: '保存中…', cancel: '取消',
   loading: '加载中…', loadError: '无法加载数据。', retry: '重试', saveError: '保存失败，请再试一次。',
-  conflict: '另一处已更新案件。可先拷贝需要保留的文字，再加载新版重新编辑。', reload: '放弃草稿并加载新版',
+  conflict: '另一处已更新案件。可先复制需要保留的文字，再加载新版重新编辑。', reload: '放弃草稿并加载新版',
   missing: '找不到这个案件夹。', missingSource: '无法带入指定来源。',
   removedMeetings: '部分来源会议已移除。请核对目前的选择后再保存。',
 }

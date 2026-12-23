@@ -70,6 +70,7 @@ class SpeakerOut(ORMModel):
     label: str
     display_name: str | None
     source: str
+    unidentified: bool = False
 
 
 class LocatedPassage(ORMModel):

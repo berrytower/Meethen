@@ -311,7 +311,32 @@ test('selecting local AI before choosing a workflow skips subscription lookup', 
   expect(requests).toHaveLength(0)
 })
 
-test('batch recording uses the chosen service and only looks up an uncertain cloud request on retry', async () => {
+test('a refused batch upload has no job to look up and requires fresh cloud approval', async () => {
+  catalog(external.id)
+  const file = new File(['test'], 'example.wav')
+  const onImported = vi.fn()
+  render(<QueryClientProvider client={new QueryClient()}>
+    <WrittenBatchForm files={[file]} busy={false} onBusy={vi.fn()} onBack={vi.fn()} onImported={onImported}/>
+  </QueryClientProvider>)
+  fireEvent.click(await screen.findByLabelText(/將本批未配對的新影音/))
+  fireEvent.click(button('匯入 1 份並建立案件'))
+  await waitFor(() => expect(requests).toHaveLength(1))
+  act(() => requests[0].finish(503, { detail: 'speech_upload_rejected' }))
+  expect(await screen.findByText(/轉錄服務未接受這次上傳/)).toBeVisible()
+  const consent = await screen.findByLabelText(/將本批未配對的新影音/)
+  expect(consent).not.toBeChecked()
+  fireEvent.click(button('重試剩餘 1 份'))
+  expect(await screen.findByText(/請確認本次要送至雲端轉錄的影音/)).toBeVisible()
+  expect(requests).toHaveLength(1)
+  expect(onImported).not.toHaveBeenCalled()
+  fireEvent.click(await screen.findByLabelText(/將本批未配對的新影音/))
+  fireEvent.click(button('重試剩餘 1 份'))
+  await waitFor(() => expect(requests).toHaveLength(2))
+  act(() => requests[1].finish(202, { id: 'created' }))
+  await waitFor(() => expect(onImported).toHaveBeenCalledOnce())
+})
+
+test.each(['timeout', 'server'])('batch recording only looks up an uncertain cloud request after %s', async reason => {
   catalog(external.id)
   const onImported = vi.fn()
   const file = new File(['test'], 'example.wav')
@@ -329,7 +354,10 @@ test('batch recording uses the chosen service and only looks up an uncertain clo
   expect(request.body.get('model_id')).toBe(external.id)
   expect(request.body.get('language')).toBe('ja')
   expect(request.body.get('media')).toBe(file)
-  act(() => request.dispatchEvent(new Event('timeout')))
+  act(() => {
+    if (reason === 'server') request.finish(503, { detail: 'model_unavailable' })
+    else request.dispatchEvent(new Event('timeout'))
+  })
   fireEvent.click(await screen.findByRole('button', { name: '重試剩餘 1 份' }))
   await waitFor(() => expect(onImported).toHaveBeenCalledWith([{ id: 'created', title: 'example', existing: true }]))
   expect(requests).toHaveLength(1)

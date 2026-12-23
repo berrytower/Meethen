@@ -138,7 +138,7 @@ def preview(
         "undo": {
             "id": last.id,
             "count": len(last.before),
-            "speaker": session.get_one(Speaker, last.speaker_id).label,
+            "speaker": session.get_one(Speaker, last.speaker_id).attributed_name,
         }
         if last
         else None,

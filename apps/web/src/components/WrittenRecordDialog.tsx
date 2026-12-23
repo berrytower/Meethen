@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
 import { filingPath } from '../caseFolders'
 import { request } from '../api'
+import { failureMessage } from '../messages'
 import type { WrittenRecordInput } from './writtenRecord'
 import { exceedsWrittenLimit, readWrittenFile, writtenKind, writtenPassages, type ImportedRecord } from './writtenFiles'
 import { readWrittenTurns } from './writtenTurns'
@@ -131,6 +132,6 @@ export function WrittenRecordDialog({ onClose, filingCase, initialFiles }: { onC
       <details className="written-sample"><summary>{t('written.sample')}</summary><strong>{t('written.sampleTitle')}</strong><p>{t('written.sampleInfo')}</p><button type="button" className="wb-secondary" disabled={save.isPending} onClick={() => save.mutate(true)}>{t('written.loadSample')}</button></details>
     </form>}
     {!batchFiles && save.isError && <p role="alert" className="wb-upload-error">{save.error.message === 'written_import_ambiguous'
-      ? t('written.ambiguousImport') : <>{t('written.error')} {save.error.message}</>}</p>}
+      ? t('written.ambiguousImport') : failureMessage(uiLanguage(), save.error.message, t('written.error'))}</p>}
   </dialog>
 }

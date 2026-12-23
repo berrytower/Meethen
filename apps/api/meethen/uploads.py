@@ -39,9 +39,7 @@ async def save_upload(upload: UploadFile, destination: Path, max_bytes: int) -> 
                 while chunk := await upload.read(1024 * 1024):
                     written += len(chunk)
                     if written > max_bytes:
-                        raise HTTPException(
-                            status_code=413, detail="Upload exceeds configured size limit"
-                        )
+                        raise HTTPException(status_code=413, detail="invalid_media_size")
                     digest.update(chunk)
                     target.write(chunk)
         finally:

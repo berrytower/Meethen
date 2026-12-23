@@ -2,12 +2,11 @@ import { ScriptChoice } from '../TranscriptScript'
 import { scriptFor, type TranscriptScript } from '../preferences'
 import { msg } from '../messages'
 import { useEffect, useState } from 'react'
-import { ApiError } from '../api'
 import { recordingVoice, useModels, usePreferences } from '../preferences'
 import { serviceName } from '../serviceName'
 import { availableFirst, unavailable as modelStatus } from '../modelStatus'
 import { RecordingSetup } from './RecordingSetup'
-import { findRecording, recordingUpload, speechEnabled, speechModelName } from './speechClient'
+import { findRecording, recordingUpload, speechEnabled, speechModelName, uncertainUpload } from './speechClient'
 
 export function useBatchSpeech(en: boolean, localOnly: boolean, files: File[], preview?: object) {
   const prefs = usePreferences()
@@ -28,8 +27,8 @@ export function useBatchSpeech(en: boolean, localOnly: boolean, files: File[], p
   const approved = !!ready && !!model?.remote && !!preview && approval?.preview === preview &&
     approval.signature === signature && approval.files.length === fresh.length && fresh.every((file, i) => approval.files[i] === file)
   useEffect(() => { if (approval && !approved) approve(undefined) }, [approval, approved])
-  const unavailable = msg(en, 'useBatchSpeech.chooseAnAvailableTranscriptionModelOrPair')
-  const unconfirmed = msg(en, 'useBatchSpeech.uploadNotConfirmedRetryToCheckThe')
+  const unavailable = msg(en, 'error.batch_model_required')
+  const unconfirmed = 'batch_upload_unconfirmed'
 
   async function upload(row: { file: File; title: string }, processing: string) {
     const prior = pending.get(row.file)
@@ -37,9 +36,9 @@ export function useBatchSpeech(en: boolean, localOnly: boolean, files: File[], p
       const result = await findRecording(prior).catch(() => { throw new Error(unconfirmed) })
       return { ...result, title: row.title, existing: true }
     }
-    if (!ready || !model) throw new Error(unavailable)
+    if (!ready || !model) throw new Error('batch_model_required')
     if (model.remote && (!approved || !approval.files.includes(row.file))) {
-      throw new Error(msg(en, 'useBatchSpeech.confirmTheCurrentRecordingsForCloudTranscription'))
+      throw new Error('batch_confirmation_required')
     }
     const data = new FormData()
     const key = crypto.randomUUID()
@@ -56,13 +55,11 @@ export function useBatchSpeech(en: boolean, localOnly: boolean, files: File[], p
       const result = await recordingUpload(data, () => {})
       return { ...result, title: row.title, existing: false }
     } catch (error) {
-      if (model.remote && (!(error instanceof ApiError) || !error.status || error.status === 408 || error.status >= 500)) {
+      if (model.remote && uncertainUpload(error)) {
         setPending(current => new Map(current).set(row.file, key))
         throw new Error(unconfirmed)
       }
-      if (error instanceof ApiError && error.message === 'unsupported_speech_language') {
-        throw new Error(msg(en, 'error.unsupported_speech_language'))
-      }
+      approve(undefined)
       void models.refetch()
       throw error
     }

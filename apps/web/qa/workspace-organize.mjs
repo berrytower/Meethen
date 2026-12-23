@@ -250,7 +250,7 @@ async function checkMinutesDownload(page, saved, ...excluded) {
 async function newRevision(page, text, saved, original) {
   const { action, edit, generate, preview, response, review } = organize(page)
   const second = '兩店試辦。晚間結果仍待補。'
-  const scope = await preview('重新整理', text, 41, 42)
+  const scope = await preview('重新產生整理稿', text, 41, 42)
   expect(scope.revision).toBe(1)
   await generate()
   await edit(second)
