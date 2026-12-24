@@ -31,6 +31,7 @@ export function parseSettings(data: string, revision: number): Settings {
   const file = JSON.parse(data)
   if (file?.version !== 1 || !sameKeys(file, { version: 1, appearance: {}, preferences: {} })) throw Error()
   const { appearance } = file as Settings
+  if (appearance && !Object.hasOwn(appearance, 'text')) appearance.text = defaultAppearance.text
   // Older exports predate the independent minutes model and AI options.
   const p = { transcript_script:null, organize_llm:'', extend:false, preload:false, ...file.preferences,
     ai: { organize_reasoning:'auto', ...file.preferences?.ai } } as Preferences

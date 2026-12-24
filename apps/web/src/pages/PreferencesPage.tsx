@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
 import { BookOpen, Boxes, FileText, Palette, Sparkles } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { colors, defaultAppearance, navigationChanged, readAppearance, saveAppearance } from '../appearance'
+import { defaultAppearance, navigationChanged, readAppearance, saveAppearance, validAppearance } from '../appearance'
 import { ApiError } from '../api'
 import type { ChatGPTAccount } from '../types'
 import { useChatGPTAccount } from '../components/useChatGPTAccount'
@@ -86,7 +86,7 @@ function Editor({en,saved}:{en:boolean;saved:Preferences}) {
   const selected = p.llm || subscriptionChoice?.model || defaultModel
   const invalid = subscriptionChoice && (!account.connected || subscriptionChoice.account!==accountId
     || !account.resolveModel(subscriptionChoice.model)) ? (msg(en, 'PreferencesPage.accountChangedSelectAModelAgain'))
-    : !colors(value.appearance,darkSystem).ok ? (msg(en, 'PreferencesPage.checkAppearanceColors'))
+    : !validAppearance(value.appearance) ? (msg(en, 'PreferencesPage.checkAppearanceColors'))
     : !validGlossary(p.glossary) ? (msg(en, 'PreferencesPage.enterUniqueGlossaryNames'))
     : !validTemplates(p.templates) ? (msg(en, 'PreferencesPage.enterUniqueTemplateAndSectionNames')) : ''
   useDraftLeave(dirty,msg(en, 'PreferencesPage.leaveAndDiscardUnsavedPreferences'))

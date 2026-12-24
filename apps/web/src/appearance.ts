@@ -9,6 +9,7 @@ export type Appearance = {
   color: keyof typeof palette
   background: string
   accent: string
+  text: string
   font: 'sans' | 'serif' | 'system'
   size: 16 | 18 | 20 | 22
   spacing: 'compact' | 'normal' | 'loose'
@@ -18,7 +19,7 @@ export type Appearance = {
   rail: number | null
 }
 export const defaultAppearance: Appearance = {
-  mode: 'auto', color: 'pine', background: '', accent: '', font: 'sans',
+  mode: 'auto', color: 'pine', background: '', accent: '', text: '', font: 'sans',
   size: 18, spacing: 'normal', measure: 'standard', density: 'comfortable', compact: false, rail: null,
 }
 export const railLimits = { min: 320, max: 720 }
@@ -35,7 +36,7 @@ export function validAppearance(a: Appearance) {
     && ['compact', 'normal', 'loose'].includes(a.spacing) && ['narrow', 'standard', 'wide'].includes(a.measure)
     && ['compact', 'comfortable'].includes(a.density) && typeof a.compact === 'boolean'
     && (a.rail === null || (Number.isInteger(a.rail) && a.rail >= railLimits.min && a.rail <= railLimits.max))
-    && [a.background, a.accent].every(value => typeof value === 'string' && (!value || hex.test(value)))
+    && [a.background, a.accent, a.text].every(value => typeof value === 'string' && (!value || hex.test(value)))
 }
 export function readAppearance(): Appearance {
   try {
@@ -58,21 +59,29 @@ function luminance(color: string) {
 export function colors(a: Appearance, darkSystem: boolean) {
   const dark = a.mode === 'auto' ? darkSystem : a.mode === 'dark'
   const index = dark ? 1 : 0
-  const background = a.background || (dark ? '#1c2126' : '#ffffff')
-  const accent = a.accent || palette[a.color][index]
+  const presetBackground = dark ? '#1c2126' : '#ffffff'
+  const presetAccent = palette[a.color][index]
+  const background = hex.test(a.background) ? a.background : presetBackground
+  const accent = hex.test(a.accent) ? a.accent : presetAccent
   const surface = luminance(background)
+  const darkSurface = surface < .18
+  const presetText = darkSurface ? '#f1f4f6' : '#1c2924'
+  const text = hex.test(a.text) ? a.text : presetText
   const tone = luminance(accent)
   const ratio = (Math.max(tone, surface) + .05) / (Math.min(tone, surface) + .05)
-  // Leave enough contrast for secondary text, warnings and selected rows too.
-  const ok = validAppearance(a) && (dark ? surface <= .045 : surface >= .73) && ratio >= 4.5
-  return { index, dark, background, accent, ratio, ok }
+  return { index, background, accent, text, presetBackground, presetAccent, presetText, ratio, darkSurface, tone }
 }
 export function appearanceStyle(a: Appearance, darkSystem: boolean) {
-  const { dark, background, accent, ok } = colors(a, darkSystem)
+  const { background, accent, text, presetText, darkSurface, tone, ratio } = colors(a, darkSystem)
+  // The mode selects presets. Foreground colors follow the actual swatches.
   return {
-    colorScheme: dark ? 'dark' : 'light',
-    '--surface': ok ? background : dark ? '#1c2126' : '#ffffff',
-    '--accent': ok ? accent : palette[a.color][dark ? 1 : 0],
+    colorScheme: darkSurface ? 'dark' : 'light',
+    '--surface': background,
+    '--accent': accent,
+    '--text': text,
+    '--auto-text': presetText,
+    '--control-accent': ratio < 3 ? presetText : accent,
+    '--on-accent': a.accent || a.background ? (tone < .18 ? '#fff' : '#000') : 'var(--surface)',
     '--reading-size': a.size + 'px',
     '--reading-font': { serif: 'Georgia, "Noto Serif TC", "PMingLiU", serif',
       sans: '"IBM Plex Sans", "Microsoft JhengHei", "PingFang TC", sans-serif', system: 'system-ui, sans-serif' }[a.font],

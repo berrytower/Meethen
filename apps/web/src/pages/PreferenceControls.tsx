@@ -2,10 +2,10 @@ import { chinese } from '../languages'
 import { msg } from '../messages'
 import { ScriptChoice } from '../TranscriptScript'
 import { InterfaceLanguage } from '../InterfaceLanguage'
-import { useRef, useState } from 'react'
+import { useId, useRef, useState } from 'react'
 import { ChevronDown, ChevronRight, Monitor, Moon, Star, Sun } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { colors, palette, railLimits, type Appearance } from '../appearance'
+import { colors, palette, railLimits, validAppearance, type Appearance } from '../appearance'
 import { serviceName } from '../serviceName'
 import { availableFirst, unavailable } from '../modelStatus'
 import { ThinkingControl } from '../components/ThinkingControl'
@@ -37,10 +37,25 @@ export function ImportFile({ en, label, load, error }: {
   </>
 }
 
+function ColorField({ label, hexLabel, value, preset, color, change }: {
+  label: string; hexLabel: string; value: string; preset: string; color: string; change: (value:string) => void
+}) {
+  const id = useId()
+  return <div className="pref-color">
+    <label htmlFor={id}>{label}</label>
+    <span>
+      <input id={id} type="color" value={color} onChange={e=>change(e.target.value)}/>
+      <ChevronDown size={15} aria-hidden="true"/>
+    </span>
+    <input aria-label={hexLabel} value={value} maxLength={7} placeholder={preset} spellCheck={false}
+      aria-invalid={!!value && color !== value} onChange={e=>change(e.target.value)}/>
+  </div>
+}
+
 export function AppearanceControls({ en, value: a, darkSystem, change }: {
   en: boolean; value: Appearance; darkSystem: boolean; change: (patch:Partial<Appearance>) => void
 }) {
-  const { index, ratio, ok } = colors(a, darkSystem)
+  const { index, ratio, accent, background, text, presetAccent, presetBackground, presetText } = colors(a, darkSystem)
   const names = en ? { pine:'Pine', indigo:'Indigo', amber:'Amber', wisteria:'Wisteria' }
     : { pine:chinese('松綠', '松绿'), indigo:chinese('靛藍', '靛蓝'), amber:'琥珀', wisteria:'紫藤' }
   const modes = [{ id:'auto', label:msg(en, 'PreferenceControls.system'), Icon:Monitor }, { id:'light', label:msg(en, 'PreferenceControls.light'), Icon:Sun },
@@ -52,14 +67,28 @@ export function AppearanceControls({ en, value: a, darkSystem, change }: {
           onClick={() => change({mode:id})}><Icon size={16}/>{label}</button>)}
       </div>
     </div>
-    <div className="pref-row">{msg(en, 'PreferenceControls.accent')}
-      <div className="pref-swatches" role="group" aria-label={msg(en, 'PreferenceControls.accent')}>
-        <span>{a.accent || names[a.color]}</span>
+    <div className="pref-row">{msg(en, 'PreferenceControls.presetAccent')}
+      <div className="pref-swatches" role="group" aria-label={msg(en, 'PreferenceControls.presetAccent')}>
+        {!a.accent && <span>{names[a.color]}</span>}
         {(Object.keys(palette) as Appearance['color'][]).map(color =>
           <button key={color} type="button" title={names[color]} aria-label={names[color]}
             aria-pressed={!a.accent && a.color === color} style={{backgroundColor:palette[color][index]}}
             onClick={() => change({color, accent:''})}/>)}
       </div>
+    </div>
+    <div className="pref-colors">
+      <ColorField label={msg(en, 'PreferenceControls.customAccent')} hexLabel={msg(en, 'PreferenceControls.accentHEX')}
+        value={a.accent} preset={presetAccent} color={accent} change={accent=>change({accent})}/>
+      <ColorField label={msg(en, 'PreferenceControls.customBackground')} hexLabel={msg(en, 'PreferenceControls.backgroundHEX')}
+        value={a.background} preset={presetBackground} color={background} change={background=>change({background})}/>
+      <ColorField label={msg(en, 'PreferenceControls.customText')} hexLabel={msg(en, 'PreferenceControls.textHEX')}
+        value={a.text} preset={presetText} color={text} change={text=>change({text})}/>
+    </div>
+    <div className="pref-row">
+      {validAppearance(a) ? <small>{msg(en, 'PreferenceControls.contrast')} {ratio.toFixed(2)}:1</small>
+        : <p role="alert">{msg(en, 'PreferenceControls.invalidHex')}</p>}
+      {(a.accent || a.background || a.text) && <button type="button" className="pref-reset"
+        onClick={()=>change({accent:'',background:'',text:''})}>{msg(en, 'PreferenceControls.resetColors')}</button>}
     </div>
     <div className="pref-grid">
       <InterfaceLanguage/>
@@ -82,14 +111,6 @@ export function AppearanceControls({ en, value: a, darkSystem, change }: {
       </label>
       <button type="button" onClick={()=>change({rail:null})}>{msg(en, 'PreferenceControls.autoWidth')}</button>
     </div>
-    <div className="pref-grid">
-      <label>{msg(en, 'PreferenceControls.backgroundHEX')}<input value={a.background} maxLength={7} placeholder={index?'#1c2126':'#ffffff'}
-        onChange={e=>change({background:e.target.value})}/></label>
-      <label>{msg(en, 'PreferenceControls.accentHEX')}<input value={a.accent} maxLength={7} placeholder={palette[a.color][index]}
-        onChange={e=>change({accent:e.target.value})}/></label>
-    </div>
-    {ok ? <small>{msg(en, 'PreferenceControls.contrast')} {ratio.toFixed(2)}:1 · {msg(en, 'PreferenceControls.clearBothFieldsForPresetColors')}</small>
-      : <p role="alert">{msg(en, 'PreferenceControls.useRRGGBBABackgroundMatchingTheMode')}</p>}
     <small>{msg(en, 'PreferenceControls.savedInThisBrowserTheNavigationAnd')}</small>
   </>
 }

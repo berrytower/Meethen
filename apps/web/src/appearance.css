@@ -1,13 +1,12 @@
-/* Both the shell and the unsaved preview derive their palette from the same two colors. */
+/* The shell and unsaved preview each receive their own colors from appearanceStyle. */
 :root, .pref-preview {
   --surface: #fff;
   --accent: #215f4b;
   --on-accent: var(--surface);
-  --text: light-dark(#1c2924, #f1f4f6);
   --muted: light-dark(#45544e, #bfcad0);
   --ground: color-mix(in srgb, var(--accent) 7%, var(--surface));
-  --line: color-mix(in srgb, var(--text) 14%, var(--surface));
-  --control: color-mix(in srgb, var(--text) 46%, var(--surface));
+  --line: color-mix(in srgb, var(--auto-text) 14%, var(--surface));
+  --control: color-mix(in srgb, var(--auto-text) 46%, var(--surface));
   --soft: color-mix(in srgb, var(--accent) 5%, var(--surface));
   --active: color-mix(in srgb, var(--accent) 14%, var(--surface));
   --hover-fill: color-mix(in srgb, var(--text) 85%, var(--surface));
@@ -18,6 +17,8 @@
   --highlight: light-dark(#ffdf86, #785612);
   accent-color: var(--accent);
 }
+/* Keep destructive confirmation details legible even with identical text and background. */
+.wb-delete-meeting-dialog { --text: var(--auto-text); }
 .workbench-app mark { background: var(--highlight); color: inherit; }
 .workbench-app :is(textarea, select, input):not([type=checkbox], [type=radio])::placeholder { color: var(--muted); }
 .workbench-app :is(.wb-primary, .wb-permanent-delete):hover { color: var(--surface); }
