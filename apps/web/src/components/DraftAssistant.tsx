@@ -194,6 +194,7 @@ function DraftSession(props: Props & SessionOptions & { reportDirty: (dirty: boo
           {nextTooLong && <p role="alert">{c.questionLimit}</p>}
           <details className="da-muted">
             <summary id={id + '-context'}>{c.context(selected.length)}</summary>
+            {choice.workspace && <p>{msg(language === 'en', 'AssistantActivity.mayIncludeWritingPreferencesTemplateAndGlossary')}</p>}
             <p className="da-text" dir="auto">{latestQuestion}</p>
             <p className="da-text" dir="auto">{answer.draft}</p>
             {selected.map(row => <blockquote key={row.id} dir="auto">{row.text}</blockquote>)}

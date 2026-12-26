@@ -18,7 +18,15 @@ DIRECTORY = Path(__file__).parent
 PROFILES = DIRECTORY.parent / "profiles.yaml"
 
 type Source = Literal[
-    "openai", "subscription", "gemini", "anthropic", "compatible", "vllm", "managed"
+    "openai",
+    "subscription",
+    "gemini",
+    "anthropic",
+    "compatible",
+    "vllm",
+    "managed",
+    "claude_code",
+    "antigravity",
 ]
 type Task = Literal["assistant", "minutes"]
 

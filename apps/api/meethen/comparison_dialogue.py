@@ -174,7 +174,7 @@ async def preview(
             state,
             requested,
             payload.reasoning,
-            **draft_models.output_option(payload.output_language),
+            **draft_models.output_option(payload.output_language, manual_model=payload.model),
         )
     except SubscriptionError:
         unavailable = True
@@ -233,8 +233,19 @@ async def generate(
     if state.busy:
         raise HTTPException(429, "draft_in_progress")
     ticket.used = state.busy = True
+
+    async def check_dispatch() -> None:
+        await _verified(state, session, payload)
+        await run_in_threadpool(draft_models.revalidate, state.account, ticket.binding)
+        _history(state, payload, ticket.binding)
+        if await request.is_disconnected():
+            raise HTTPException(499, "draft_cancelled")
+
     try:
-        async with draft_models.prepare(state.account, ticket.binding) as (bearer, model):
+        async with draft_models.prepare_manual(state.account, ticket.binding, check_dispatch) as (
+            bearer,
+            model,
+        ):
             # Finish pending I/O before the final source lookup. A meeting may have
             # left the selected case while the browser or subscription was checked.
             if await request.is_disconnected():

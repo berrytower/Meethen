@@ -56,7 +56,8 @@ export function ApprovalDetails({ task, data, en }: { task: Task; data: Approval
     <p>{indexing ? (msg(en, 'AssistantActivity.savedMinutesAndIndexingInstructions'))
       : (msg(en, 'AssistantActivity.mayIncludeTitlesDatesSpeakersTimestampsTranscripts'))}
       {extras.filter(Boolean).join(en ? ', ' : '、')}</p>
-    <p>{msg(en, 'AssistantActivity.mayIncludeWritingPreferencesTemplateAndGlossary')}</p>
+    <p>{msg(en, 'AssistantActivity.mayIncludeWritingPreferencesTemplateAndGlossary')}
+      {data.tools && <> {msg(en, 'AssistantActivity.toolCalls')}</>}</p>
     {task.remind && <p>{reminderScope(en,task.scope === 'workspace',task.case_id)} {task.direct_reminder
       ? (msg(en, 'AssistantActivity.newRemindersCanBeSavedImmediatelyChanges'))
       : (msg(en, 'AssistantActivity.reviewBeforeSaving'))}</p>}

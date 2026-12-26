@@ -34,6 +34,7 @@ export function DraftConsent({ destination, choice, ready, review, send, childre
     {matches && <details className="da-muted">
       <summary id={id}>{msg(en, 'DraftConsent.whatWillReceive', { service: choice.service })}</summary>
       <p>{msg(en, 'DraftConsent.yourQuestionSelectedQuotesWithMeetingDates')}</p>
+      {choice.workspace && <p>{msg(en, 'AssistantActivity.mayIncludeWritingPreferencesTemplateAndGlossary')}</p>}
       {!choice.workspace && <a href="/system" className="wb-text-button" target="_blank" rel="noreferrer">
         {msg(en, 'DraftConsent.manageAccountNewTab')}
       </a>}

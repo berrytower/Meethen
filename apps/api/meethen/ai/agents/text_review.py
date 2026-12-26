@@ -7,6 +7,7 @@ from collections.abc import Awaitable, Callable, Iterator
 from pydantic import BaseModel
 
 from .. import generation, profile, responses
+from ..assignments import MeetingTask
 from ..budget import estimate
 from ..chat import CapacityExceeded
 from ..prompts.text_review import FOCUS, INSTRUCTIONS, PARTIAL, Assessment, Output
@@ -136,7 +137,7 @@ def _verify(
 
 
 async def review(
-    token: responses.Access,
+    token: responses.Access | MeetingTask,
     model: str,
     passages: list[tuple[str, str]],
     *,
@@ -153,7 +154,7 @@ async def review(
     if len(originals) != len(passages):
         raise ValueError("duplicate_segment")
     target = token if isinstance(token, generation.Target) else None
-    config = profile.resolve(target.source if target else "subscription", model)
+    config = profile.resolve(token.source if not isinstance(token, str) else "subscription", model)
     limit = min(config.context, context if context is not None else config.context)
     reserve = config.parameters.max_tokens or min(8192, limit // 4)
     overhead = estimate(INSTRUCTIONS + (target.instructions if target else "")) + 128
@@ -231,7 +232,12 @@ async def review(
         digest = fingerprint([instructions, model, messages])
         saved = resume.get(digest) if resume else None
         received = 0
-        if not isinstance(saved, str):
+        if isinstance(saved, str):
+            raw = saved
+        elif isinstance(token, MeetingTask):
+            update("text")
+            raw = await token.proofread(instructions, messages)
+        else:
             update("text")
             try:
                 reply = await responses.chat(
@@ -251,8 +257,6 @@ async def review(
                 if not isinstance(content, str) or content == SPLIT or reply.get("tool_calls"):
                     raise ValueError("invalid_text_review")
                 raw = content
-        else:
-            raw = saved
         if raw == SPLIT:
             left, right = _split(batch)
             if checkpoint:

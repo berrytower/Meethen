@@ -1,5 +1,5 @@
 import type { OutputLanguage } from '../languages'
-import { msg } from '../messages'
+import { failureMessage, msg } from '../messages'
 import { uiLanguage } from '../languages'
 import { useContext, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { ReadingContext, references, revealItem, selectedText } from './meetingReading'
@@ -58,6 +58,7 @@ function message(error: unknown, step: Step, lang: Language) {
   const en = lang === 'en'
   if (step === 'read') return msg(en, 'MeetingOrganize.couldNotOpenTheSavedMinutesTry')
   if (error instanceof ApiError) {
+    if (error.message.startsWith('client_')) return failureMessage(en, error.message, msg(en, 'error.client_failed'))
     if (error.message === 'minutes_conflict') return msg(en, 'MeetingOrganize.anotherTabSavedNewerMinutesYourDraft')
     if (error.message === 'minutes_range_too_large') return msg(en, 'MeetingOrganize.thisModelCannotFitTheSourceAnd')
     if (error.message === 'minutes_range_invalid') return msg(en, 'MeetingOrganize.thisRangeIsUnavailableCheckTheFirst')

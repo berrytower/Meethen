@@ -15,9 +15,33 @@
 | 已运行的文字或语音服务 | 选择 [连接已有服务](http://127.0.0.1:8411/system#providers)，填写兼容 OpenAI 的基础网址和模型 ID。例如本地文字服务 `http://127.0.0.1:8002/v1`，语音服务 `http://127.0.0.1:8001/v1`。其他主机需要 HTTPS，局域网也按远程处理。 |
 | 有兼容 NVIDIA GPU 的 Windows 电脑 | 打开[本地模型设置](http://127.0.0.1:8411/system#models)。准备好 WSLC 后，在 PowerShell 7 执行 `./scripts/wslc.ps1 runtime`，按[部署说明（繁体中文）](../../zh-TW/operations/recording.md#workspace-speech)构建共用的 vLLM 镜像，再登记或下载模型权重。 |
 | ChatGPT 订阅 | 选择 **连接 ChatGPT 订阅**，核对账号和模型。可用于文字校对、整理和问答。原音复听需要另行设置。 |
+| Claude 个人订阅 | 按照 [Claude Code 官方指南](https://code.claude.com/docs/en/setup)安装最新版原生程序。在终端执行 `claude auth login`，以个人方案登录，再用 `claude auth status` 核对。 |
+| 通过 Google Antigravity 使用 Gemini | 安装最新版 [Antigravity CLI](https://antigravity.google/docs/install/?tab=cli)。在终端执行 `agy login`，使用个人 Gmail 账号，再用 `agy login --status` 和 `agy models` 核对。 |
 | API 密钥 | 添加服务商连接并启用。API 和订阅使用不同的凭据，费用和额度分开计算。 |
 
 更新模型列表只能查询型号。兼容 API 或外部 vLLM 的文字模型可选择 **测试模型**，先预览虚构示例，确认后测试流式文字和结构化输出。服务商可能收取两次请求的费用。此操作不测试语音或工具调用。
+
+### 使用订阅整理会议
+
+**ChatGPT、Claude 和 Gemini 均未以真实订阅实测。** 测试使用模拟回复。账号连接成功无法保证可用模型、额度或费用。ChatGPT 使用 [OpenAI 官方授权](https://developers.openai.com/siwc/token-sharing-open-source/)。
+
+Claude Code 和 Antigravity 仅用于你手动发起的文字任务。请在运行 Meethen 的同一台电脑上，以同一系统用户安装并登录。找不到原生程序时，检查默认安装位置或 PATH，重启 Meethen 后再试。
+
+1. 前往[系统与数据 → AI 服务](http://127.0.0.1:8411/system#providers)，点击“连接”并核对账号。无法确认个人账号或 Gemini 型号时会停止，不会自动改用 API。
+2. 在整理、AI 校对、会议对话、搜索与 AI 问答或跨会议对照的“AI 模型”中选择 Claude Code 或 Google Antigravity。两者均不能设为默认模型，也不用于后台任务、仅限本地的会议或复听。
+3. 核对本次范围。校对只发送文字，长文可能分批。比较指定会议时，在“本地对照”中选择会议，点击“开始对照 → 请 AI 比对”，选择模型并勾选要发送的引文。追问时注意是否附带以往问答。整理、比对和问答可能附带写作偏好、所用模板和完整词库，整理和问答还可能包含发言人、日期及时间。检查建议和引用后再采用。
+4. 执行期间请勿切换账号。Meethen 会在发送前和收到回复后核对账号，但无法锁定官方工具的登录状态。用完点击“断开连接”，官方工具仍会保持登录。重启 Meethen 或更换账号后需重新连接。
+
+**让 AI 搜索其他会议前，请先核对订阅授权。** 勾选同意只授权 Meethen 执行本次搜索并发送摘录，无法取代服务商的许可。
+
+- [Anthropic](https://code.claude.com/docs/en/legal-and-compliance) 允许本人登录原版 Claude Code，但限制第三方代用个人订阅。[个人方案条款](https://www.anthropic.com/legal/consumer-terms)限制未经明确允许的自动访问。Meethen 尚未确认你的方案允许这项自动搜索。违规可能导致使用权受限。
+- [Google](https://antigravity.google/terms/) 允许调用原版 Antigravity CLI 执行任务，但禁止将它用作外部代理或其他程序的通用模型服务。违规可能导致 Antigravity 使用权暂停。
+
+**确认发送范围。** 在“会议对话 → 范围”勾选搜索其他会议。从案件进入时仅搜索该案件，否则覆盖工作库内可用的会议。默认每轮都要核对列表并勾选同意。第一个请求只用问题选关键词。Meethen 在本地搜索，再把最多 16 条匹配摘录连同本次批准的上下文交给官方工具回答。摘录可能含有其他会议的机密，两次请求也可能占用更多额度。停止操作无法撤回已发送的内容。若要逐段检查外发文字，请使用指定会议和引文的对照。
+
+**以后不再提醒。** 在跨会议搜索确认页面另勾选“以后不再提醒”，点击“确认送出”后，这个浏览器会分别记住 Claude 和 Gemini 的选择。下次开启跨会议搜索时只显示简短的外发提示。点击“搜索并发送”或按 Enter 就会搜索并发送摘录，不再另行确认。新对话仍须手动开启跨会议搜索。要恢复授权和隐私提醒，可在“会议对话 → 范围”或“系统与数据 → AI 服务”点击对应服务的“恢复搜索提醒”。
+
+请先检查 [Claude Code](https://code.claude.com/docs/en/legal-and-compliance) 的付费额度设置。Gemini 适用 [Antigravity 方案](https://antigravity.google/docs/plans/)，额度可能与 Gemini 聊天不同。Meethen 要求 Antigravity 关闭超额使用 AI 点数，官方工具仍可能保留任务记录。请检查扩展和数据设置。
 
 <a id="languages"></a>
 

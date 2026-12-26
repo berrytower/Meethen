@@ -13,6 +13,9 @@ type Choice = ReturnType<typeof useDraftModel>
 
 export function ModelDestination({choice,en}:{choice:Choice;en:boolean}) {
   if (!choice.ready || !choice.workspace) return null
+  if (choice.delegated) return <span className="model-notice">
+    {choice.service} · <bdi>{choice.option?.email}</bdi> · {msg(en, 'MinutesClients.notTested')}
+  </span>
   return <span className="model-notice">
     {choice.option?.remote === false ? (msg(en, 'DraftModelPicker.local')) : (msg(en, 'DraftModelPicker.remote'))} · <bdi>{choice.option?.host || choice.service}</bdi>
   </span>

@@ -39,6 +39,10 @@
 .meeting-assistant .mr-options { gap: 4px 12px; justify-content: flex-start; }
 .meeting-assistant .draft-outbound[open] { margin-block-end: 6px; }
 .meeting-assistant .assistant-consent p { margin-top: 6px; white-space: pre-wrap; }
+.meeting-assistant .assistant-search-confirm { display:flex; align-items:flex-start; gap:9px; font-size:15px; line-height:1.55; cursor:pointer; }
+.meeting-assistant .assistant-search-confirm input { flex:none; width:18px; height:18px; margin:3px 0; accent-color:var(--accent); }
+.meeting-assistant .assistant-search-preference span, .meeting-assistant .assistant-info .model-notice { text-wrap:balance; }
+.meeting-assistant .assistant-search-preference small { display:block; color:var(--muted); font-size:14px; }
 .meeting-assistant .assistant-reset {
   border-block: 1px solid var(--line); color: var(--muted); text-align: center; font-size: 14px; padding-block: 10px;
 }

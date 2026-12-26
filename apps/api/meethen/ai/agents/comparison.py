@@ -6,6 +6,7 @@ from typing import Annotated, Literal
 from pydantic import Field, StringConstraints, field_validator
 
 from .. import responses
+from ..assignments import MeetingTask
 from ..prompts import comparison as prompt
 from ..prompts.draft import StrictOutput
 from ..prompts.minutes import Language
@@ -34,7 +35,7 @@ class Result(StrictOutput):
 
 
 async def generate(
-    token: responses.Access,
+    token: responses.Access | MeetingTask,
     model: str,
     language: Language,
     records: list[Record],
@@ -55,14 +56,17 @@ async def generate(
             for number, row in enumerate(records, 1)
         ],
     }
-    raw = await responses.complete(
-        token,
-        model,
-        instructions=prompt.instructions(language),
-        data=json.dumps(data, ensure_ascii=False),
-        name="meeting_comparison",
-        schema=prompt.Output.model_json_schema(),
-    )
+    if isinstance(token, MeetingTask):
+        raw = await token.compare(language, data)
+    else:
+        raw = await responses.complete(
+            token,
+            model,
+            instructions=prompt.instructions(language),
+            data=json.dumps(data, ensure_ascii=False),
+            name="meeting_comparison",
+            schema=prompt.Output.model_json_schema(),
+        )
     try:
         output = prompt.Output.model_validate_json(raw)
         return Result(

@@ -33,17 +33,19 @@ def inference(
     """Only translate explicitly supported settings. Never forward arbitrary YAML keys."""
     profile = resolve(source, model, levels)
     effort = profile.effort(requested)
+    # The ChatGPT plan route rejects output-token caps and sampling controls.
+    if source == "subscription":
+        return {"reasoning": {"effort": effort}} if effort else {}
     params = profile.parameters
     options: dict[str, Any] = {}
     if params.max_tokens:
         key = {
             "openai": "max_output_tokens",
-            "subscription": "max_output_tokens",
             "gemini": "maxOutputTokens",
         }.get(source, "max_tokens")
         options[key] = params.max_tokens
     # Some reasoning models reject sampling controls even with automatic effort.
-    if not (profile.thinking and source in {"openai", "subscription", "anthropic"}):
+    if not (profile.thinking and source in {"openai", "anthropic"}):
         if params.temperature is not None:
             options["temperature"] = params.temperature
         if params.top_p is not None and not (
@@ -52,7 +54,7 @@ def inference(
             options["topP" if source == "gemini" else "top_p"] = params.top_p
     if not effort:
         return options
-    if source in {"openai", "subscription"}:
+    if source == "openai":
         options["reasoning"] = {"effort": effort}
     elif source == "anthropic":
         options["output_config"] = {"effort": effort}

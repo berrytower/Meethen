@@ -191,6 +191,7 @@ async def preview(
 ) -> Preview:
     state: Assistant = request.app.state.drafts
     await run_in_threadpool(check_membership, session, payload.meeting_id, payload.case_id)
+    explicit = payload.model
     policy = await run_in_threadpool(options, session, payload.meeting_id)
     if payload.reasoning is None and policy.effort is not None:
         payload = payload.model_copy(update={"reasoning": policy.effort})
@@ -210,7 +211,7 @@ async def preview(
             state,
             payload.model,
             payload.reasoning,
-            **draft_models.output_option(payload.output_language),
+            **draft_models.output_option(payload.output_language, manual_model=explicit),
         )
     except SubscriptionError:
         unavailable = True
@@ -230,6 +231,8 @@ async def preview(
     count = len(
         await run_in_threadpool(minutes_batches.plan, _indicate(current.sources, pending), budget)
     )
+    if count > 1 and draft_models.delegated(binding):
+        raise HTTPException(422, "minutes_range_too_large")
     now = time.monotonic()
     token = secrets.token_urlsafe(32)
     state.minutes = {key: item for key, item in state.minutes.items() if item.expires > now}
@@ -274,8 +277,20 @@ async def generate(
         raise HTTPException(429, "draft_in_progress")
     state.busy = True
     review.used = True
+
+    async def check() -> None:
+        # The official tool may have waited for account and model discovery.
+        await run_in_threadpool(_for_generation, session, review)
+        await run_in_threadpool(draft_models.revalidate, state.account, review.binding)
+        active_review(state, payload.token)
+        if await request.is_disconnected():
+            raise HTTPException(499, "draft_cancelled")
+
     try:
-        async with draft_models.prepare(state.account, review.binding) as (bearer, model):
+        async with draft_models.prepare_manual(state.account, review.binding, check) as (
+            bearer,
+            model,
+        ):
             rows = await run_in_threadpool(_for_generation, session, review)
             await run_in_threadpool(draft_models.revalidate, state.account, review.binding)
             if await request.is_disconnected():

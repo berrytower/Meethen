@@ -1,4 +1,4 @@
-import { msg } from '../messages'
+import { failureMessage, msg } from '../messages'
 import { useEffect, useRef, useState } from 'react'
 import { ApiError } from '../api'
 import { DraftModelPicker, ModelDestination } from './DraftModelPicker'
@@ -9,6 +9,7 @@ import { codexAvailable, useAudioProbe, useStateQuery, useProofread, useRecordin
 
 export function CheckError({error,en}:{error:unknown;en:boolean}){
   if(!error)return null
+  if(error instanceof ApiError && error.message.startsWith('client_')) return <p role="alert">{failureMessage(en,error.message)}</p>
   return <p role="alert">{error instanceof ApiError && error.status===409
     ? msg(en, 'Proofreading.sourceOrModelChangedCheckTheCurrent')
     : error instanceof Error && error.name==='AbortError'
@@ -68,8 +69,8 @@ export function Proofreading({id,caseId,en,audio,version,total,selection,done}:R
   const check=useProofread(id,caseId)
   const query=useStateQuery(id,caseId,check.isPending)
   const state=query.data
-  const choice=useDraftModel(true,false,{meetingModel:state?.options.model})
   const [editing,edit]=useState(false)
+  const choice=useDraftModel(true,false,{meetingModel:state?.options.model,localOnly:state?.options.local_only,manualClient:editing})
   const [method,methodOf]=useState('all')
   const [from,setFrom]=useState('1'),[to,setTo]=useState(String(total))
   const probing=useAudioProbe()
@@ -82,8 +83,8 @@ export function Proofreading({id,caseId,en,audio,version,total,selection,done}:R
   const changed=method==='changed'
   const destination=JSON.stringify([id,caseId,version,state?.review?.id,method,first,last,redo,audio,choice.ready,choice.model,choice.accountId,!!state?.options.local_only])
   const recording=useRecordingChoice(destination)
-  const codex=audio&&!state?.options.local_only?recording.codex:undefined
-  const wantsAudio=recording.listen&&(!!codex||!!canListen)
+  const codex=audio&&!choice.delegated&&!state?.options.local_only?recording.codex:undefined
+  const wantsAudio=!choice.delegated&&recording.listen&&(!!codex||!!canListen)
   const bad=(!!first&&first<1)||!first||!last||!Number.isInteger(first)||!Number.isInteger(last)||first>last||last>total||
     (changed&&!coverage?.changed.length)||coverage&&!coverage.available.some(n=>n>=first&&n<=last)
   const busy=check.isPending
@@ -111,13 +112,14 @@ export function Proofreading({id,caseId,en,audio,version,total,selection,done}:R
         <label>{msg(en, 'Proofreading.first')}<input type="number" min="1" max={total} value={from} onChange={e=>setFrom(e.target.value)}/></label>
         <label>{msg(en, 'Proofreading.last')}<input type="number" min="1" max={total} value={to} onChange={e=>setTo(e.target.value)}/></label>
       </div>}
-      {audio&&choice.ready&&state ? <AudioOption key={destination} en={en} listen={wantsAudio} full={recording.full} native={canListen} local={state.options.local_only} codex={codex}
+      {audio&&!choice.delegated&&choice.ready&&state ? <AudioOption key={destination} en={en} listen={wantsAudio} full={recording.full} native={canListen} local={state.options.local_only} codex={codex}
         count={changed?coverage?.changed.length:first&&last?last-first+1:undefined} set={recording.set}/>:
         <small>{msg(en, 'Proofreading.textOnly')}</small>}
       {!changed&&!!coverage?.reviewed.length&&<label><input type="checkbox" checked={redo} onChange={e=>force(e.target.checked)}/>
         {msg(en, 'Proofreading.recheckReviewedPassages')}</label>}
     </fieldset>
     <small>{msg(en, 'Proofreading.suggestionsOnlyNoChangesToTheTranscript')}</small>
+    {choice.delegated && <small>{msg(en, 'MinutesClients.proofread')}</small>}
     {bad&&<p role="alert">{msg(en, 'Proofreading.selectAValidVisibleRange')}</p>}
     {blocked&&<p role="alert">{msg(en, 'Proofreading.chooseALocalModel')}</p>}
     <CheckError error={check.error} en={en}/>

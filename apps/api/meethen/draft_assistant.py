@@ -243,7 +243,7 @@ class Assistant:
                 self,
                 requested,
                 payload.reasoning,
-                **draft_models.output_option(payload.output_language),
+                **draft_models.output_option(payload.output_language, manual_model=payload.model),
             )
         except SubscriptionError:
             unavailable = True
@@ -363,9 +363,22 @@ async def generate(
     if state.busy:
         raise HTTPException(429, "draft_in_progress")
     state.busy = True
+
+    async def check() -> None:
+        state.review(payload)
+        await run_in_threadpool(_verified, session, payload, review)
+        await run_in_threadpool(session.close)
+        await run_in_threadpool(draft_models.revalidate, state.account, review.binding)
+        state.review(payload)
+        if await request.is_disconnected():
+            raise HTTPException(499, "draft_cancelled")
+
     try:
         review.used = True
-        async with draft_models.prepare(state.account, review.binding) as (token, model):
+        async with draft_models.prepare_manual(state.account, review.binding, check) as (
+            token,
+            model,
+        ):
             # The login check can take seconds. Never send a pre-login snapshot.
             rows = await run_in_threadpool(_verified, session, payload, review)
             await run_in_threadpool(session.close)

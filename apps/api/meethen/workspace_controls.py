@@ -13,14 +13,15 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.routing import APIRoute
 from pydantic import Field, ValidationError
 
-from . import workspace_shutdown, workspace_wsl
+from . import meeting_clients, workspace_shutdown, workspace_wsl
+from .client_process import Client, ClientError
 from .config import get_settings
 from .draft_subscription import connected
 from .model_files import inspect_weights
 from .provider_checks import CheckResult, ModelCheck, check_model, sample
 from .schemas import TranscriptScript
 from .workspace_access import require_workspace_origin
-from .workspace_catalog import catalog, model_lease, models, registry_lock
+from .workspace_catalog import catalog, minutes_clients, model_lease, models, registry_lock
 from .workspace_preferences import (
     Document,
     Preferences,
@@ -80,6 +81,34 @@ def first_script(script: TranscriptScript) -> Document:
 
 
 router.get("/models")(models)
+router.get("/minutes-clients")(minutes_clients)
+
+
+class ClientSelection(Strict):
+    enabled: bool
+    generation: str = Field(default="", max_length=32)
+
+
+@router.post("/minutes-clients/{client}")
+async def set_minutes_client(client: Client, data: ClientSelection, request: Request) -> Document:
+    """Only an explicit action starts a status probe. Reconnecting invalidates old previews."""
+    store = catalog()
+    with registry_lock:
+        old = store.minutes_clients.get(client)
+        if (old.generation if old else "") != data.generation:
+            raise HTTPException(409, "provider_changed")
+        store.minutes_clients.pop(client, None)
+        attempt = store.client_attempts[client] = object()
+    if data.enabled:
+        try:
+            result = await connected(request, lambda: meeting_clients.Connection.connect(client))
+        except ClientError as error:
+            raise HTTPException(409, error.code) from None
+        with registry_lock:
+            if store is not catalog() or store.client_attempts.get(client) is not attempt:
+                raise HTTPException(409, "provider_changed")
+            store.minutes_clients[client] = result
+    return {"enabled": data.enabled}
 
 
 class PreferencesEdit(Preferences):

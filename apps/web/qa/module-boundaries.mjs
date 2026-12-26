@@ -18,7 +18,7 @@ const areas = {
     internal: ['meetingReading', 'useReadingPlace', 'useReadingPosition', 'useTranscriptPage'],
   },
   minutes: {
-    entry: ['MeetingOrganize', 'MeetingExport'],
+    entry: ['MeetingOrganize', 'MeetingExport', 'MinutesClients'],
     internal: ['MinutesRange', 'MinutesReview', 'ParagraphEditor', 'ReadingOutline', 'LiveMinutes',
       'meetingMinutes', 'minutesJobs', 'minutesReading', 'MeetingAssistant', 'AssistantActivity', 'assistantRequest', 'useAssistantTask'],
   },

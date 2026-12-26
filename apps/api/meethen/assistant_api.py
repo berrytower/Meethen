@@ -22,6 +22,7 @@ from .assistant_runtime import Run
 from .assistant_tables import ChatTurn, Knowledge, Reminder
 from .db import begin_write, get_session
 from .processing_state import options
+from .subscription import SubscriptionError
 from .workspace_access import require_workspace_origin
 
 
@@ -88,15 +89,25 @@ async def preview(
     requested = payload.model
     if not requested and (payload.scope == "meeting" or payload.mode.startswith("index")):
         requested = (await run_in_threadpool(options, session, payload.meeting_id)).model or None
-    binding, destination = await run_in_threadpool(
-        draft_models.destination,
-        state,
-        requested,
-        payload.reasoning,
-        **draft_models.output_option(payload.output_language),
-    )
+    try:
+        binding, destination = await run_in_threadpool(
+            draft_models.destination,
+            state,
+            requested,
+            payload.reasoning,
+            **draft_models.output_option(payload.output_language, manual_model=payload.model),
+        )
+    except SubscriptionError:
+        raise HTTPException(409, "model_unavailable") from None
     if not binding or not destination:
         raise HTTPException(409, "model_unavailable")
+    if draft_models.delegated(binding) and (
+        payload.mode != "chat"
+        or payload.intent != "ask"
+        or payload.reminders
+        or payload.direct_reminder
+    ):
+        raise HTTPException(403, "outside_scope")
     lib = await run_in_threadpool(Library, session, payload, getattr(destination, "remote", True))
     job = Run(
         lib,
@@ -122,6 +133,7 @@ class Confirmation(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
     token: str = Field(min_length=24, max_length=80)
     decision: Literal["continue", "answer", "stop"] | None = None
+    confirm_workspace: bool = False
 
 
 def result(job: Run, answer: str, *, continuation: str | None = None) -> Object:
@@ -206,6 +218,12 @@ async def run(
         raise HTTPException(410, "preview_expired")
     if bool(job.rounds) != bool(payload.decision):
         raise HTTPException(409, "preview_changed")
+    if (
+        draft_models.delegated(job.binding)
+        and job.lib.q.scope == "workspace"
+        and not payload.confirm_workspace
+    ):
+        raise HTTPException(403, "workspace_confirmation_required")
     if payload.decision == "stop":
         return result(job, "")
     if state.busy:
@@ -226,9 +244,17 @@ async def run(
             request, session, lambda: draft_models.verify(state.account, job.binding), check_sources
         )
 
+        async def check_dispatch() -> None:
+            await job.check(request, session)
+            if await request.is_disconnected():
+                raise HTTPException(499, "draft_cancelled")
+
         async def execute() -> str | None:
             await job.check(request, session)
-            async with draft_models.prepare(state.account, job.binding) as (token, model):
+            async with draft_models.prepare_manual(state.account, job.binding, check_dispatch) as (
+                token,
+                model,
+            ):
                 return await job.generate(
                     request, session, token, model, payload.decision == "answer"
                 )

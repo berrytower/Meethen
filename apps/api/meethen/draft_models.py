@@ -4,17 +4,21 @@ import hashlib
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from dataclasses import dataclass, replace
+from functools import partial
 from typing import Any, Protocol, TypedDict
 
 from fastapi import HTTPException
 from fastapi.concurrency import contextmanager_in_threadpool, run_in_threadpool
 
 from . import draft_subscription as subscription
+from . import meeting_clients
 from . import workspace_catalog as catalog
 from .ai import profile, responses
+from .ai.assignments import MeetingTask
 from .ai.budget import estimate
 from .ai.generation import Target
 from .ai.prompts.preferences import writing_instructions
+from .client_process import Check, ClientError
 from .schemas import OutputLanguage
 from .subscription import RESOURCE, ChatGPTAccount, SubscriptionError
 
@@ -71,11 +75,15 @@ def same_conversation(previous: Binding | None, current: Binding | None) -> bool
 
 class OutputOption(TypedDict, total=False):
     output_language: OutputLanguage
+    manual: bool
 
 
-def output_option(value: OutputLanguage | None) -> OutputOption:
+def output_option(value: OutputLanguage | None, *, manual_model: str | None = None) -> OutputOption:
     """Unspecified tasks keep the live workspace preference and its revision checks."""
-    return {"output_language": value} if value is not None else {}
+    result: OutputOption = {"output_language": value} if value is not None else {}
+    if manual_model and manual_model.partition(":")[0] in meeting_clients.PROVIDERS:
+        result["manual"] = True
+    return result
 
 
 def destination(
@@ -85,6 +93,7 @@ def destination(
     *,
     output_language: OutputLanguage | None = None,
     local_only: bool = False,
+    manual: bool = False,
 ) -> tuple[Binding | None, Destination | None]:
     if not state.configured:
         if output_language not in (None, "ui"):
@@ -97,13 +106,16 @@ def destination(
     login = None
     if model and ":" in model:
         try:
-            option = catalog.resolve_model(model, "llm", secret=False)
+            if manual and requested and model.partition(":")[0] in meeting_clients.PROVIDERS:
+                _, option = catalog.minutes_client(model)
+            else:
+                option = catalog.resolve_model(model, "llm", secret=False)
         except HTTPException:
             raise SubscriptionError("Model unavailable.") from None
         generation = option["generation"]
         fields = {
             "account_id": generation,
-            "email": None,
+            "email": option.get("email"),
             "model": model,
             "model_name": option["name"],
             "provider": option["provider"],
@@ -207,10 +219,13 @@ def _settings(
 
 def _option(binding: WorkspaceBinding) -> dict[str, Any]:
     try:
-        option = catalog.resolve_model(binding.model, "llm", secret=False)
+        if binding.source in meeting_clients.PROVIDERS:
+            _, option = catalog.minutes_client(binding.model)
+        else:
+            option = catalog.resolve_model(binding.model, "llm", secret=False)
     except HTTPException:
         raise HTTPException(409, "subscription_changed") from None
-    if option["generation"] != binding.generation:
+    if option["generation"] != binding.generation or option["source"] != binding.source:
         raise HTTPException(409, "subscription_changed")
     return option
 
@@ -235,6 +250,33 @@ def revalidate(account: ChatGPTAccount | None, binding: Binding | None) -> None:
     verify(account, binding)
     if isinstance(binding, WorkspaceBinding):
         _settings(binding)
+
+
+def delegated(binding: Binding | None) -> bool:
+    return isinstance(binding, WorkspaceBinding) and binding.source in meeting_clients.PROVIDERS
+
+
+@asynccontextmanager
+async def prepare_manual(
+    account: ChatGPTAccount | None, binding: Binding | None, check: Check
+) -> AsyncIterator[tuple[responses.Access | MeetingTask, str]]:
+    if isinstance(binding, WorkspaceBinding) and delegated(binding):
+        client, option = catalog.minutes_client(binding.model)
+        if client.generation != binding.generation:
+            raise HTTPException(409, "subscription_changed")
+        style, _ = await run_in_threadpool(_settings, binding, option)
+        deliver = partial(meeting_clients.deliver, client, binding.provider_model, check)
+        try:
+            yield (
+                MeetingTask(client.client, binding.provider_model, style, deliver),
+                binding.provider_model,
+            )
+        except ClientError as error:
+            status = {"draft_timeout": 504, "subscription_limit": 429, "client_failed": 502}
+            raise HTTPException(status.get(error.code, 409), error.code) from None
+    else:
+        async with prepare(account, binding) as access:
+            yield access
 
 
 @asynccontextmanager

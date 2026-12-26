@@ -92,13 +92,13 @@ test('preference changes allow verified copying but the next send requires a fre
   client.setQueryData(['preferences'], settings)
   client.setQueryData(['processing', 'shift', undefined], { options: { model: option.id } })
   const check = held()
-  const send = mock().mockResolvedValueOnce({ ...preview, subscription: target }).mockResolvedValueOnce(answer)
+  const send = mock().mockResolvedValueOnce([]).mockResolvedValueOnce({ ...preview, subscription: target }).mockResolvedValueOnce(answer)
     .mockReturnValueOnce(check.promise)
     .mockResolvedValueOnce({ ...preview, token: 'stale-token', subscription: target })
-    .mockResolvedValueOnce({ ...settings, revision: 3, favorites: [option.id] }).mockResolvedValueOnce([option])
+    .mockResolvedValueOnce([]).mockResolvedValueOnce({ ...settings, revision: 3, favorites: [option.id] }).mockResolvedValueOnce([option])
   mount(<QueryClientProvider client={client}><SearchDraft defaultOpen/></QueryClientProvider>)
   await start()
-  expect(JSON.parse(String(send.mock.calls[0][1]?.body)).model).toBe(option.id)
+  expect(JSON.parse(String(send.mock.calls[1][1]?.body)).model).toBe(option.id)
   fireEvent.change(await draft(), { target: { value: '我的修改' } })
   act(() => { client.setQueryData(['preferences'], { ...settings, revision: 2, ai: { ...settings.ai, instructions: '新偏好' } }) })
   fireEvent.click(await screen.findByRole('button',{name:/AI 模型.*Writer/}))
@@ -106,8 +106,8 @@ test('preference changes allow verified copying but the next send requires a fre
   await screen.findByText('新偏好')
   fireEvent.keyDown(document.activeElement!,{key:'Escape'})
   click('複製草稿')
-  expect(send.mock.calls[2][0]).toBe(base + 'check')
-  expect(JSON.parse(String(send.mock.calls[2][1]?.body)).token).toBe(preview.token)
+  expect(send.mock.calls[3][0]).toBe(base + 'check')
+  expect(JSON.parse(String(send.mock.calls[3][1]?.body)).token).toBe(preview.token)
   act(() => { client.setQueryData(['preferences'], { ...settings, revision: 3, favorites: [option.id] }) })
   await waitFor(() => expect(screen.queryByText('新偏好')).toBeNull())
   await act(async () => check.resolve(undefined))
@@ -116,7 +116,8 @@ test('preference changes allow verified copying but the next send requires a fre
   click('送出')
   expect(await screen.findByRole('alert')).toHaveTextContent('帳號、授權或模型已變更')
   expect(send.mock.calls.map(([path]) => path)).toEqual([
-    base + 'preview', base + 'generate', base + 'check', base + 'preview', '/workspace/preferences', '/workspace/models',
+    '/workspace/minutes-clients', base + 'preview', base + 'generate', base + 'check', base + 'preview',
+    '/workspace/minutes-clients', '/workspace/preferences', '/workspace/models',
   ])
   expect(JSON.stringify(send.mock.calls)).not.toContain('我的修改')
 })

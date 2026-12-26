@@ -57,11 +57,35 @@
 | 方式 | 操作 |
 | --- | --- |
 | ChatGPT 訂閱 | 在「ChatGPT 訂閱」選「連接 ChatGPT 訂閱」→「前往 OpenAI 授權」，核對帳號與預設模型。無須填 API 金鑰。 |
+| Claude 個人訂閱 | 依 [Claude Code 官方指引](https://code.claude.com/docs/en/setup)安裝最新版原生程式。在終端機執行 `claude auth login`，以個人方案登入，再用 `claude auth status` 核對。 |
+| Gemini 經由 Google Antigravity | 依 [Antigravity CLI 官方指引](https://antigravity.google/docs/install/?tab=cli)安裝最新版。在終端機執行 `agy login`，使用個人 Gmail 帳號，再用 `agy login --status` 和 `agy models` 核對帳號與模型。 |
 | OpenAI API、Anthropic Claude、Google Gemini | 在「AI 服務」按「其他 API 連線」，填名稱、選供應商、輸入 API Key，勾選「啟用連線」並「儲存連線」。API 額度與訂閱分開。Anthropic 連線只提供文字用途。 |
 | 相容 API 或已有的 vLLM | 按「連接已有服務」，填含 `/v1` 的服務網址。遠端用 HTTPS，本機回環網址可用 HTTP。依服務需要填金鑰。工作台只連接這個服務，啟停由你管理。 |
 | 工作台管理的 vLLM | 按「設定本機模型」開啟進階設定，再[登記或下載模型](#local)，並核對硬體與載入方式。 |
 
 例如本機 Whisper 負責轉錄，ChatGPT 訂閱負責校對和整理。未開啟遠端 [AI 複聽](../operations/recording.md#講者與複聽)時，錄音留在本機，文字仍會送到 ChatGPT。
+
+### 使用訂閱整理會議
+
+**ChatGPT、Claude、Gemini 均未以真實訂閱實測。** 自動測試使用模擬回覆。連線成功只能確認帳號資訊，實際能用的模型、額度與費用由各家決定。ChatGPT 使用 [OpenAI 的訂閱授權](https://developers.openai.com/siwc/token-sharing-open-source/)，可用於文字校對、整理與問答。
+
+Claude Code 與 Antigravity 只用於你手動發起的文字任務。請在執行 Meethen 的同一台電腦、同一個系統使用者下安裝與登入。Meethen 不會代裝工具或要求貼上登入憑證。
+
+1. 到[系統與資料 → AI 服務](http://127.0.0.1:8411/system#providers)，在對應工具按「連線」並核對帳號。若找不到程式，確認原生執行檔在 PATH 或官方預設位置，重啟 Meethen 後再試。無法核對個人帳號或 Gemini 型號時會停止。
+2. 在整理、AI 校對、會議對話、搜尋與 AI 問答或比對的「AI 模型」選擇 Claude Code 或 Google Antigravity。兩者都不能設為預設、用於背景作業或複聽。「僅使用本機 AI」的會議不能外送。
+3. 核對這次的範圍。「逐字稿校對 → AI 校對」只送文字，長文可能分批。比較指定會議時，到「本機對照」選場次，按「開始對照 → 請 AI 比對」，選模型並勾選要送出的引文。追問時留意是否附上先前問答。整理、比對和問答可能附帶寫作偏好、套用的模板和完整詞庫，整理與問答還可能包含講者、日期及時間。請檢查建議與引用後再採用。
+4. 執行期間請勿切換帳號。Meethen 會在送出前與收到回覆後核對帳號，但無法鎖定官方工具的登入狀態。用完按「中斷連線」，官方工具仍維持登入。重啟 Meethen 或更換帳號後需重新連線。
+
+**讓 AI 搜尋其他會議前，請先核對訂閱授權。** 勾選同意只授權 Meethen 執行本次搜尋並傳送摘錄，無法取代供應商的許可。
+
+- [Anthropic](https://code.claude.com/docs/en/legal-and-compliance) 允許本人登入原版 Claude Code，但限制第三方代用個人訂閱。[個人方案條款](https://www.anthropic.com/legal/consumer-terms)限制未經明確允許的自動存取。Meethen 尚未確認你的方案允許這項自動搜尋。違規可能導致使用權受限。
+- [Google](https://antigravity.google/terms/) 允許呼叫原版 Antigravity CLI 執行任務，但禁止將它當作外部代理或其他程式的通用模型服務。違規可能導致 Antigravity 使用權暫停。
+
+**確認傳送範圍。** 在「會議對話 → 範圍」勾選搜尋其他會議。從案件進入時限該案件，否則涵蓋工作庫內可用的會議。預設每輪都要核對清單並勾選同意。第一個請求只用問題選關鍵字。Meethen 在本機搜尋，再將最多 16 筆命中摘錄連同本次核准的上下文送交官方工具回答。摘錄可能包含其他會議的機密，分兩次請求也可能多用額度。停止操作無法撤回已送出的內容。若要逐段檢查外送文字，請改用指定場次與引文的對照。
+
+**以後不再提醒。** 在跨場搜尋確認畫面另勾「以後不再提醒」，按「確認送出」後，這個瀏覽器會分別記住 Claude 和 Gemini 的選擇。下次開啟跨場搜尋只會看到簡短的外送提示。按「搜尋並送出」或 Enter 就會搜尋並傳送摘錄，不再另行確認。新對話仍須手動開啟跨場搜尋。要恢復授權和隱私提醒，可在「會議對話 → 範圍」或「系統與資料 → AI 服務」按對應服務的「恢復搜尋提醒」。
+
+[Claude Code](https://code.claude.com/docs/en/legal-and-compliance) 可能使用付費額度，請先檢查帳號的用量設定。Gemini 適用 [Antigravity 方案](https://antigravity.google/docs/plans/)，與 Gemini 聊天額度可能不同。Meethen 要求 Antigravity 關閉超額使用 AI 點數，官方工具仍可能保留任務紀錄。請先檢查工具的擴充功能和資料設定。連線失敗不會自動改用 API。
 
 ### 接上自己的服務
 

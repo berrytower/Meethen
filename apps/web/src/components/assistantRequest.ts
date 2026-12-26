@@ -48,8 +48,8 @@ export const assistant = {
     }
     return data
   },
-  async run(token: string, signal: AbortSignal, show: ShowPreview, decision?: Decision) {
-    const result = await liveRequest<Result>('/assistant/run', post({ token, decision }, signal), signal, show)
+  async run(token: string, signal: AbortSignal, show: ShowPreview, decision?: Decision, confirmWorkspace?: boolean) {
+    const result = await liveRequest<Result>('/assistant/run', post({ token, decision, confirm_workspace:confirmWorkspace || undefined }, signal), signal, show)
     if (!result || typeof result.answer !== 'string' || !Array.isArray(result.activities) || !Array.isArray(result.stale))
       throw new ApiError(502, 'invalid_draft')
     return result

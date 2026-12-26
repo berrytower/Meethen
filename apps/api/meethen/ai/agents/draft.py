@@ -9,6 +9,7 @@ from pydantic import Field, field_validator
 
 from ...schemas import TranscriptSearchHit
 from .. import responses
+from ..assignments import MeetingTask
 from ..prompts.draft import DraftOutput, Previous, PromptSpec, StrictOutput, quoted_data
 
 
@@ -57,18 +58,21 @@ def decode(raw: str, ids: list[str]) -> Draft:
 
 
 async def generate(
-    token: responses.Access,
+    token: responses.Access | MeetingTask,
     model: str,
     spec: PromptSpec,
     question: str,
     rows: list[TranscriptSearchHit],
     previous: Previous | None = None,
 ) -> Draft:
+    data = quoted_data(question, rows, previous)
+    if isinstance(token, MeetingTask):
+        return decode(await token.evidence(spec, data), [row.id for row in rows])
     raw = await responses.complete(
         token,
         model,
         instructions=spec.instructions,
-        data=quoted_data(question, rows, previous),
+        data=data,
         name="evidence_draft",
         schema=json.loads(spec.schema_json),
     )

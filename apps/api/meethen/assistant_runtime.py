@@ -15,6 +15,7 @@ from sqlalchemy.orm import Session
 
 from . import draft_models, draft_stream
 from .ai import live_text, profile, responses
+from .ai.assignments import MeetingTask
 from .ai.budget import estimate
 from .assistant_context import Library, active_history, limited, prompt_json
 from .assistant_data import Object
@@ -133,7 +134,10 @@ class Run:
                 list(self.lib.documents(session, "m0", "notes")),
                 max(0, (self.capacity - self.base()) // 3),
             )
-        if not self.tools or q.mode == "extend":
+        if draft_models.delegated(binding) and q.scope == "workspace":
+            # Search only after consent. No passages are given to the keyword selection task.
+            self.prompt["results"] = []
+        elif not self.tools or q.mode == "extend":
             query = q.question or self.lib.docs["m0"].title
             if q.mode == "extend" and q.draft:
                 query = self.lib.docs["m0"].title + " " + q.draft.summary.text
@@ -142,6 +146,10 @@ class Run:
                 found = self.lib.take(
                     session, list(self.lib.documents(session, "m0", "minutes", 1, 6))
                 )
+                if not found and draft_models.delegated(binding):
+                    found = self.lib.take(
+                        session, list(self.lib.documents(session, "m0", "transcript", 1, 16))
+                    )
             if self.lib.focus:
                 included = {r["number"] for r in self.prompt.get("nearby", [])}
                 found = [
@@ -169,6 +177,9 @@ class Run:
         self.history = active_history(
             session, q, self.lib.history_scope, self.capacity - self.base() - 64
         )
+        if self.history and draft_models.delegated(binding):
+            # A previous answer can refer to meetings absent from the new search results.
+            self.lib.seen.update(self.lib.docs)
         self.messages()
 
     def base(self) -> int:
@@ -209,14 +220,32 @@ class Run:
         await run_in_threadpool(self.lib.verify, session)
         await run_in_threadpool(session.close)
 
+    def _search_archive(self, session: Session, terms: list[str]) -> int:
+        # Only text queries reach the local search. Model output never controls membership,
+        # private-note access, storage, tool selection, or the number of requests.
+        self.lib.verify(session)
+        query = " ".join([*terms, self.lib.q.question])
+        hits = self.lib.search(session, query, limit=16)
+        self.prompt["results"] = limited(hits, max(0, (self.capacity - self.base() - 64) * 2 // 3))
+        session.close()
+        return len(self.prompt["results"])
+
     async def generate(
         self,
         request: Request,
         session: Session,
-        token: responses.Access,
+        token: responses.Access | MeetingTask,
         model: str,
         answer_only: bool = False,
     ) -> str | None:
+        if isinstance(token, MeetingTask):
+            await self.check(request, session)
+            if self.lib.q.scope == "workspace":
+                terms = await token.search_terms(self.lib.q.question)
+                count = await run_in_threadpool(self._search_archive, session, terms)
+                await self.notify(request, "search", count=count)
+            await self.notify(request, "thinking", round=1)
+            return await token.answer(self.instructions, self.messages())
         if self.lib.q.mode.startswith("index"):
             return await self.reindex(request, session, token, model)
         for _ in range(ROUND_LIMIT):

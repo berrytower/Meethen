@@ -16,6 +16,7 @@ from pydantic import BaseModel
 
 from .ai import responses
 from .ai.agents import draft
+from .ai.assignments import MeetingTask
 from .ai.prompts.draft import Previous, PromptSpec
 from .schemas import TranscriptSearchHit
 from .subscription import ChatGPTAccount, SubscriptionError
@@ -88,7 +89,7 @@ def prepare(account: ChatGPTAccount, binding: Binding | None) -> tuple[str, str]
 
 
 async def generate(
-    token: responses.Access,
+    token: responses.Access | MeetingTask,
     model: str,
     spec: PromptSpec,
     question: str,

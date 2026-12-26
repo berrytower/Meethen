@@ -15,6 +15,10 @@
 #     minutes: {override: my-minutes.md}
 # Markdown references stay in prompts/. Overrides replace only task guidance.
 # Subscription catalogs can narrow or replace these fixed effort choices.
+# One manually approved minutes task, with room for the client's own instructions.
+- sources: [claude_code, antigravity]
+  models: ['*']
+  context: 96000
 # https://developers.openai.com/api/docs/guides/deployment-checklist
 - sources: [openai, subscription]
   models: ['gpt-5.2-pro', 'gpt-5.4-pro', 'gpt-5.5-pro',

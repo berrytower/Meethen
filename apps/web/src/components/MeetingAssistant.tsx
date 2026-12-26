@@ -11,7 +11,7 @@ import { useAssistantTask } from './useAssistantTask'
 import { revealPanelInput } from './useConversation'
 import { useDraftModel } from './useDraftModel'
 import { useMeetingOptions } from './meetingProcessing'
-import { preferencesEnabled } from '../preferences'
+import { preferencesEnabled, useSearchNotice } from '../preferences'
 import { reminderScope, type Intent, type Task } from './assistantRequest'
 import type { Language } from './draftRequest'
 import type { MinutesPreview, MinutesSource } from './meetingMinutes'
@@ -29,17 +29,39 @@ type Props = {
 export function MeetingAssistant({ id, caseId, language, close, canEdit, revision, note, editing, writeNote, bridge,
   extension, selection, unselect, prepare, children }: Props) {
   const en = language === 'en'
-  const [scope, broaden] = useState<{ caseId?: string; all: boolean }>()
-  const crossMeeting = scope && scope.caseId === caseId ? scope.all : undefined
+  const [scope, broaden] = useState<{ id: string; caseId?: string; all: boolean; client?: string; compact: boolean }>()
+  const currentScope = scope?.id === id && scope.caseId === caseId ? scope : undefined
   const policy = useMeetingOptions(preferencesEnabled() ? id : '', caseId)
   const choice = useDraftModel(true, false, { model:extension?.subscription?.model, output:extension?.output_language ?? undefined,
-    reasoning:extension?.reasoning, meetingModel:crossMeeting ? undefined : policy?.model })
+    reasoning:extension?.reasoning, meetingModel:currentScope?.all && !currentScope.client ? undefined : policy?.model,
+    localOnly:policy?.local_only, manualClient:!extension })
   const blocked = policy?.local_only && choice.option?.remote !== false
-  const task = useAssistantTask({ id, caseId, language, choice, bridge, disclosed:!!policy })
+  const task = useAssistantTask({ id, caseId, language, choice, bridge, disclosed:!!policy,
+    onReset:() => { if (choice.delegated) broaden(undefined) } })
   const { active, locked, grant, phase, result, turns, current, questions, conversation, start, stop, fail } = task
   const { thread, input, sendButton, preview, checking, onScroll, paused, resume, unread, jump } = conversation
-  const [intent, choose] = useState<Intent>('ask')
-  const workspace = crossMeeting ?? (!policy?.model && choice.option?.remote === false)
+  const [selectedIntent, choose] = useState<Intent>('ask')
+  const intent = choice.delegated ? 'ask' : selectedIntent
+  const [confirmed, confirmScope] = useState<string>()
+  const [hideFor, setHideFor] = useState<string>()
+  const needsConsent = choice.delegated && grant?.task.scope === 'workspace'
+  const notice = useSearchNotice(choice.delegated ? choice.option?.source : undefined)
+  const claude = choice.option?.source === 'claude_code'
+  const searchNotice = choice.delegated && <>
+    <strong>{msg(en, 'MinutesClients.searchAuthorization')}</strong>
+    <p>{msg(en, claude ? 'MinutesClients.claudeSearchTerms' : 'MinutesClients.googleSearchTerms')}{' '}
+      <a href={claude ? 'https://code.claude.com/docs/en/legal-and-compliance' : 'https://antigravity.google/terms/'}
+        target="_blank" rel="noreferrer">{msg(en, 'MinutesClients.viewTerms')}</a>
+    </p>
+    <p>{msg(en, 'MinutesClients.searchRisk')}</p>
+  </>
+  const client = choice.delegated ? choice.option?.source + ':' + choice.accountId : undefined
+  // Switching back to a client must not revive a previous cross-meeting selection.
+  if (scope && (!currentScope || scope.client !== client)) broaden(undefined)
+  else if (scope?.compact && !notice.compact) broaden({ ...scope, compact:false })
+  const workspace = currentScope?.all ?? (!policy?.model && choice.option?.remote === false)
+  // A preference changed in another tab can restore confirmation, never skip it mid-draft.
+  const directSearch = choice.delegated && workspace && !!currentScope?.compact && notice.compact
   const [direct, allowCreation] = useState(false)
   const [notes, includeNotes] = useState(false)
   const [history, includeHistory] = useState(true)
@@ -65,7 +87,7 @@ export function MeetingAssistant({ id, caseId, language, close, canEdit, revisio
 
   function send(mode: Task['mode'] = 'chat', meeting = id) {
     const chat = mode === 'chat'
-    if (!enabled || (chat && !canSend) || questions.composing.current) return
+    if (!enabled || (chat && !canSend) || questions.composing.current || (choice.delegated && !chat)) return
     const withDraft = chat ? attach : mode === 'extend'
     const content = withDraft ? bridge.current?.content : undefined
     if (withDraft && !content) {
@@ -83,7 +105,7 @@ export function MeetingAssistant({ id, caseId, language, close, canEdit, revisio
       notes:chat && (notes || intent === 'note'), history:chat && history && hasContext,
       draft_revision:content ? bridge.current?.revision : undefined,
       remind:chat && intent === 'reminder', direct_reminder:(chat && intent === 'reminder' && direct) || undefined, draft:content,
-    })
+    }, chat && directSearch)
   }
   useImperativeHandle(prepare, () => () => {
     // Replacing a selection invalidates the preview. A running request retains its original scope.
@@ -174,7 +196,7 @@ export function MeetingAssistant({ id, caseId, language, close, canEdit, revisio
         input.current?.focus()
       }}>{msg(en, 'MeetingAssistant.decisionsAndOpenQuestions')}</button>}
     </div>}
-    {!grant && task.stale.length > 0 && <details className="assistant-extra">
+    {!choice.delegated && !grant && task.stale.length > 0 && <details className="assistant-extra">
       <summary>{msg(en, 'MeetingAssistant.outdatedIndexes')} · {task.stale.length}</summary>
       {task.stale.map(item => <div key={item.id}>
         <strong>{item.title}</strong>
@@ -210,12 +232,32 @@ export function MeetingAssistant({ id, caseId, language, close, canEdit, revisio
     {task.coverage && <p role="status">{msg(en, 'MeetingAssistant.searchedMeetingsSkipped', { meetings: task.coverage.meetings, excluded: task.coverage.excluded })}</p>}
     {blocked && <p role="alert">{msg(en, 'MeetingAssistant.chooseALocalModel')}</p>}
     {task.error && <p role="alert">{task.error}</p>}
+    {notice.failed && <p role="alert">{msg(en, 'MinutesClients.noticeSaveFailed')}</p>}
     {grant && !grant.decision && <>
       <div ref={approval} className="assistant-consent" tabIndex={-1}>
+        {needsConsent && searchNotice}
+        {choice.delegated && <p>{msg(en, 'MinutesClients.notTested')} · {msg(en, claude ? 'MinutesClients.claudeUsage' : 'MinutesClients.googleUsage')}</p>}
         <ApprovalDetails task={grant.task} data={grant.data} en={en}/>
       </div>
+      {needsConsent && <label className="assistant-search-confirm">
+        <input type="checkbox" checked={confirmed === grant.token} onChange={event=>confirmScope(event.target.checked ? grant.token : undefined)}/>
+        {msg(en, 'MinutesClients.confirmSearch', { count:grant.data.meetings })}
+      </label>}
+      {needsConsent && <label className="assistant-search-confirm assistant-search-preference">
+        <input type="checkbox" checked={hideFor === grant.token} onChange={event=>setHideFor(event.target.checked ? grant.token : undefined)}/>
+        <span>{msg(en, 'MinutesClients.hideSearchNotice', {provider:choice.service})}
+          <small>{msg(en, 'MinutesClients.directSearchHint')}</small>
+        </span>
+      </label>}
       <div className="mr-actions">
-        <button type="button" className="wb-primary" onClick={() => task.proceed()}>{msg(en, 'MeetingAssistant.confirmAndSend')}</button>
+        <button type="button" className="wb-primary" disabled={needsConsent && confirmed !== grant.token}
+          onClick={() => {
+            if (needsConsent && confirmed === grant.token && hideFor === grant.token && currentScope && choice.matches(grant.data)) {
+              notice.setCompact(true)
+              broaden({ ...currentScope, compact:true })
+            }
+            task.proceed(undefined, needsConsent && confirmed === grant.token)
+          }}>{msg(en, 'MeetingAssistant.confirmAndSend')}</button>
         <button type="button" className="wb-text-button" onClick={() => {
           stop()
           requestAnimationFrame(() => { if (document.activeElement === document.body) input.current?.focus({ preventScroll:true }) })
@@ -241,7 +283,7 @@ export function MeetingAssistant({ id, caseId, language, close, canEdit, revisio
         {children}
       </div>}
       <div className="mr-options">
-        <select className="assistant-intent" aria-label={msg(en, 'MeetingAssistant.task')} value={intent} disabled={locked}
+        <select className="assistant-intent" aria-label={msg(en, 'MeetingAssistant.task')} value={intent} disabled={locked || choice.delegated}
           onChange={event => { allowCreation(false); choose(event.target.value as Intent) }}>
           <option value="ask">{msg(en, 'MeetingAssistant.ask')}</option>
           <option value="edit" disabled={!canEdit}>{msg(en, 'MeetingAssistant.editDraft')}</option>
@@ -250,9 +292,13 @@ export function MeetingAssistant({ id, caseId, language, close, canEdit, revisio
         </select>
         <details className="mr-context" open={showSettings} onToggle={event => settings(event.currentTarget.open)}>
           <summary>{msg(en, 'MeetingAssistant.scope')} · {scopeLabel}</summary>
-          <label><input type="checkbox" disabled={locked} checked={workspace} onChange={event => broaden({ caseId, all:event.target.checked })}/>
+          <label><input type="checkbox" disabled={locked} checked={workspace}
+            onChange={event => broaden({ id, caseId, all:event.target.checked, client, compact:notice.compact })}/>
             {caseId ? (msg(en, 'MeetingAssistant.searchOtherMeetingsInThisCase'))
               : (msg(en, 'MeetingAssistant.searchAcrossAvailableMeetings'))}</label>
+          {workspace && !directSearch && <div className="minutes-note">{searchNotice || msg(en, 'MinutesClients.scopeRisk')}</div>}
+          {(notice.compact || notice.failed) && <button type="button" className="wb-text-button" disabled={locked}
+            onClick={() => notice.setCompact(false)}>{msg(en, 'MinutesClients.restoreSearchNotice', {provider:choice.service})}</button>}
           {canEdit && <label><input type="checkbox" disabled={locked || intent === 'edit'} checked={attach}
             onChange={event => includeDraft(event.target.checked)}/>{msg(en, 'MeetingAssistant.includeOpenMinutesWithUnsavedEdits')}</label>}
           <label><input type="checkbox" disabled={locked || intent === 'note'} checked={notes || intent === 'note'}
@@ -265,9 +311,9 @@ export function MeetingAssistant({ id, caseId, language, close, canEdit, revisio
             <span>{msg(en, 'MeetingAssistant.enterToSendShiftEnterForA')}</span>
           </div>
           <div className="mr-actions">
-            {canEdit && <button type="button" disabled={!enabled} className="wb-text-button"
+            {!choice.delegated && canEdit && <button type="button" disabled={!enabled} className="wb-text-button"
               onClick={() => send('extend')}>{msg(en, 'MeetingAssistant.compareMeetingsUsingThisDraft')}</button>}
-            {revision > 0 && <button type="button" disabled={!enabled} className="wb-text-button"
+            {!choice.delegated && revision > 0 && <button type="button" disabled={!enabled} className="wb-text-button"
               onClick={() => send('index_all')}>{modeNames.index_all}</button>}
             {hasArchive && <button type="button" disabled={locked} className="wb-text-button"
               onClick={() => task.reset(true)}>{msg(en, 'MeetingAssistant.deleteHistory')}</button>}
@@ -277,7 +323,8 @@ export function MeetingAssistant({ id, caseId, language, close, canEdit, revisio
       {nearLimit && <p role="status">{msg(en, 'MeetingAssistant.nearContextLimit')} · <TokenUse en={en} context={context} used={result?.used}/></p>}
       {choice.ready && <div className="assistant-info">
         <ModelDestination choice={choice} en={en}/>
-        {policy && <span>{msg(en, 'MeetingAssistant.transcriptMinutesAndModelPreferences')}</span>}
+        {directSearch ? <span id="assistant-search-disclosure">{msg(en, 'MinutesClients.compactSearch')}</span>
+          : policy && <span>{msg(en, 'MeetingAssistant.transcriptMinutesAndModelPreferences')}</span>}
       </div>}
       {intent === 'reminder' && <div className="mr-context">
         <p className="minutes-note">{reminderScope(en, workspace, caseId)} {msg(en, 'MeetingAssistant.includeDateTimeAndTimeZone')}</p>
@@ -300,8 +347,9 @@ export function MeetingAssistant({ id, caseId, language, close, canEdit, revisio
             if (!event.repeat) send()
           }}/>
         <DraftModelPicker choice={choice} disabled={locked} thinking/>
-        <button type="button" ref={sendButton} className="wb-primary" disabled={!canSend && !active} onClick={() => active ? stop() : send()}>
-          {active ? <><Square size={15} aria-hidden="true"/>{stopLabel}</> : <><ArrowUp size={17} aria-hidden="true"/>{msg(en, 'MeetingAssistant.send')}</>}
+        <button type="button" ref={sendButton} className="wb-primary" disabled={!canSend && !active} onClick={() => active ? stop() : send()}
+          aria-describedby={directSearch && !active ? 'assistant-search-disclosure' : undefined}>
+          {active ? <><Square size={15} aria-hidden="true"/>{stopLabel}</> : <><ArrowUp size={17} aria-hidden="true"/>{msg(en, directSearch ? 'MinutesClients.searchAndSend' : 'MeetingAssistant.send')}</>}
         </button>
       </div>
       <div className="mr-chat-foot">

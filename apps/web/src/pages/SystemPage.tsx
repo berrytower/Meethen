@@ -13,6 +13,7 @@ import { preferencesEnabled } from '../preferences'
 import { LocalModelSettings } from '../components/LocalModels'
 import { subscriptionName } from '../serviceName'
 import { ProviderManager } from '../components/ProviderManager'
+import { MinutesClients } from '../components/MinutesClients'
 import { speechEnabled } from '../components/speechClient'
 import { SpeechControl } from '../components/SpeechPanel'
 import '../workspace-pages.css'
@@ -58,7 +59,11 @@ export function SystemPage() {
     return <div className="wb-system-desk">
       <header className="wb-page-header"><h1>{t('shell.systemData')}</h1></header>
       {speechEnabled() && <SpeechControl/>}
-      {settings ? <ProviderManager en={en} subscription={chatGPT}/> : chatGPT}
+      {settings ? <ProviderManager en={en} subscription={<>
+        <small>{msg(en, 'MinutesClients.untested')}</small>
+        {chatGPT}
+        <MinutesClients en={en}/>
+      </>}/> : chatGPT}
       <section className="wb-system-note">
         <h2>{msg(en, 'SystemPage.dataManagement')}</h2>
         <p>{msg(en, 'SystemPage.meetingsFoldersSavedNotesMinutesMeetingChats')}</p>

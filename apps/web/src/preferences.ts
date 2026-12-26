@@ -1,6 +1,7 @@
 import { msg } from './messages'
 import { type OutputLanguage, initialScript, outputs, languages } from './languages'
 import { queryOptions, useQuery } from '@tanstack/react-query'
+import { useSyncExternalStore } from 'react'
 import { request } from './api'
 
 export const effortNames = {
@@ -68,10 +69,45 @@ export type Preferences = {
   favorites: string[]; recent: string[]
 }
 export type ModelOption = {
-  thinking?:string[]; context?:number; tools?:boolean
+  thinking?:string[]; context?:number; tools?:boolean; email?:string
   id:string; name:string; provider:string; host:string; kind:'llm'|'speech'; source:string
   status:string; available:boolean; capabilities:string[]; remote:boolean; generation:string
 }
+export const manualClient = (model?: ModelOption) => !!model?.capabilities?.includes('manual_meeting')
+
+const searchNoticeChanged = 'meethen:search-notice'
+const unsavedNotices = new Set<string>()
+function watchSearchNotice(notify: () => void) {
+  window.addEventListener('storage', notify)
+  window.addEventListener(searchNoticeChanged, notify)
+  return () => {
+    window.removeEventListener('storage', notify)
+    window.removeEventListener(searchNoticeChanged, notify)
+  }
+}
+
+// Only the display preference persists. No account identity, meeting list or approval token.
+export function useSearchNotice(source?: string) {
+  const key = source === 'claude_code' || source === 'antigravity' ? 'meethen.search-notice.v1.' + source : ''
+  const mode = useSyncExternalStore(watchSearchNotice, () => {
+    if (unsavedNotices.has(key)) return 'failed'
+    try { return key && localStorage.getItem(key) === 'compact' ? 'compact' : 'full' } catch { return 'full' }
+  })
+  function setCompact(value: boolean) {
+    if (!key) return
+    try {
+      if (value) localStorage.setItem(key, 'compact')
+      else localStorage.removeItem(key)
+      unsavedNotices.delete(key)
+    } catch {
+      // A failed restore must still turn off direct sends throughout this tab.
+      unsavedNotices.add(key)
+    }
+    window.dispatchEvent(new Event(searchNoticeChanged))
+  }
+  return { compact: mode === 'compact', setCompact, failed: mode === 'failed' }
+}
+
 export const defaultPreferences: Preferences = {
   transcript_script:null, revision:0, llm:'', organize_llm:'', extend:false, preload:false, voice:'', spoken:'auto',
   ai:{language:'ui', tone:'natural', detail:'normal', format:'group', conclusionFirst:true,
@@ -106,6 +142,12 @@ export function usePreferences() {
 export function useModels({ refreshOnOpen = false, enabled = true } = {}) {
   return useQuery({queryKey:['workspace-models'], enabled:enabled && preferencesEnabled(), retry:false,
     queryFn:({signal})=>request<ModelOption[]>('/workspace/models',{signal,cache:'no-store'}), staleTime:refreshOnOpen ? 0 : 5000,
+    refetchOnWindowFocus:'always'})
+}
+
+export function useMinutesClients(enabled = true) {
+  return useQuery({queryKey:['minutes-clients'], enabled:enabled && preferencesEnabled(), retry:false,
+    queryFn:({signal})=>request<ModelOption[]>('/workspace/minutes-clients',{signal,cache:'no-store'}),
     refetchOnWindowFocus:'always'})
 }
 

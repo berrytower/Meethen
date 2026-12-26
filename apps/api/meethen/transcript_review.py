@@ -180,7 +180,11 @@ async def proofread(
         state.review_activity = activity
         await run_in_threadpool(session.close)
         binding, target = await run_in_threadpool(
-            draft_models.destination, state, payload.model, payload.effort
+            draft_models.destination,
+            state,
+            payload.model,
+            payload.effort,
+            **draft_models.output_option(None, manual_model=payload.model),
         )
         if (
             not binding
@@ -192,6 +196,14 @@ async def proofread(
             raise HTTPException(409, "subscription_changed")
 
         await run_in_threadpool(_scope, session, payload, target, initial)
+        if draft_models.delegated(binding) and (
+            payload.listen
+            or payload.codex_audio
+            or payload.audio_context
+            or payload.full_audio
+            or payload.audio_action
+        ):
+            raise HTTPException(422, "text_only")
         # Older tabs only disclosed a limited number of clips without adjacent text.
         if payload.listen and not payload.audio_context:
             raise HTTPException(409, "audio_scope_changed")
@@ -258,8 +270,10 @@ async def proofread(
         async def check() -> None:
             await run_in_threadpool(_scope, session, payload, target, initial)
             await run_in_threadpool(draft_models.revalidate, state.account, binding)
+            if draft_models.delegated(binding) and await request.is_disconnected():
+                raise HTTPException(499, "draft_cancelled")
 
-        async with draft_models.prepare(state.account, binding) as (token, model):
+        async with draft_models.prepare_manual(state.account, binding, check) as (token, model):
             # Writing templates and glossary notes are outside this single-transcript task.
             if isinstance(token, Target):
                 token = replace(token, instructions="")

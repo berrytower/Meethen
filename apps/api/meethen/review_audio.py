@@ -22,6 +22,7 @@ from .ai import profile, responses
 from .ai.agents import audio_review as audio
 from .ai.agents import text_review
 from .ai.agents.transcript_noise import clues
+from .ai.assignments import MeetingTask
 from .ai.generation import Target
 from .ai.prompts.audio_review import VERSION as AUDIO_VERSION
 from .ai.prompts.text_review import Assessment
@@ -352,7 +353,7 @@ def _complete(passage: audio.Passage, pcm: bytes) -> bool:
 
 
 async def review_passages(
-    token: responses.Access,
+    token: responses.Access | MeetingTask,
     model: str,
     passages: list[tuple[str, str]],
     *,
@@ -396,7 +397,7 @@ async def review_passages(
             action,
             passages,
             focus,
-            token.source if isinstance(token, Target) else "subscription",
+            token.source if isinstance(token, (Target, MeetingTask)) else "subscription",
         ]
     )
     cached_text = _restore(resume, scope, "text")
@@ -461,6 +462,8 @@ async def review_passages(
 
     if not listen:
         return await finish("text_only")
+    if isinstance(token, MeetingTask):
+        raise HTTPException(422, "text_only")
     if not codex and (
         not isinstance(token, Target) or not profile.resolve(token.source, model).audio
     ):

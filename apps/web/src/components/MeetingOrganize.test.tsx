@@ -119,6 +119,67 @@ test('uses the workspace model without a subscription, previews preferences and 
   expect(call.mock.calls.every(([, init]) => !init?.method || init.method === 'POST')).toBe(true)
 })
 
+const manual = { id: 'claude_code:sonnet', name: 'Claude Sonnet', kind: 'llm', provider: 'Claude Code', host: 'Anthropic',
+  source: 'claude_code', generation: 'connected', email: 'user@example.test', available: true, remote: true, capabilities: ['manual_meeting'] }
+const desk = { ...manual, id: 'local:demo', name: 'Demo', source: 'managed', provider: 'Desk', host: 'localhost',
+  remote: false, generation: 'local', email: null, capabilities: [] }
+
+function workspace(local_only = false) {
+  document.querySelector('meta[name=meethen-drafts]')?.remove()
+  document.head.insertAdjacentHTML('beforeend', '<meta name="meethen-preferences">')
+  const generate = vi.fn()
+  let count = 0
+  vi.spyOn(api, 'request').mockImplementation(async (path, options) => {
+    if (path === '/workspace/preferences') return { ...defaultPreferences, llm: desk.id, extend: true }
+    if (path === '/workspace/models') return [desk]
+    if (path === '/workspace/minutes-clients') return [manual]
+    if (path === '/meetings/qa/processing') return { version: 'v', review: {}, options: { local_only } }
+    const data = JSON.parse(String(options?.body))
+    if (path === endpoint + 'generate') { generate(data); return { content } }
+    if (path !== endpoint + 'preview') throw Error('Unexpected operation')
+    const option = data.model === manual.id ? manual : desk
+    return { ...preview, token: 'ticket-' + ++count, first: data.first, sources: sources.slice(data.first - 1),
+      subscription: { ...option, account_id: option.generation, model: option.id, revision: 0 } }
+  })
+  setup({ requested: true })
+  return generate
+}
+
+test('manual clients require fresh consent, with no automatic proofreading or comparison', async () => {
+  const generate = workspace()
+  await ready()
+  click('AI 模型 · Demo')
+  fireEvent.click(screen.getByRole('button', {name:/Claude Code/}))
+  const approval = await screen.findByRole('checkbox', {name:/Claude Code.*user@example.test/})
+  await waitFor(() => expect(approval).toBeEnabled())
+  expect(button('開始整理')).toBeDisabled()
+  expect(screen.getAllByRole('checkbox')).toHaveLength(1)
+  fireEvent.click(approval)
+  await ready()
+  click('整理選項')
+  expect(screen.getAllByRole('checkbox')).toHaveLength(1)
+  fireEvent.change(screen.getAllByRole('spinbutton')[0], { target: { value:'2' } })
+  fireEvent.click(screen.getByRole('button', { name:/套用/ }))
+  const newApproval = await screen.findByRole('checkbox', {name:/Claude Code.*user@example.test/})
+  await waitFor(() => {
+    expect(newApproval).toBeEnabled()
+    expect(newApproval).not.toBeChecked()
+  })
+  expect(generate).not.toHaveBeenCalled()
+  fireEvent.click(newApproval)
+  fireEvent.click(screen.getByRole('button', {name:/開始整理/}))
+  await waitFor(() => expect(generate).toHaveBeenCalledTimes(1))
+  expect(generate.mock.calls[0][0]).toEqual({token:'ticket-3'})
+})
+
+test('a local-only meeting does not offer external minutes clients', async () => {
+  workspace(true)
+  await ready()
+  click('AI 模型 · Demo')
+  expect(screen.getByRole('button', {name:/Desk/})).toBeVisible()
+  expect(screen.queryByRole('button', {name:/Claude Code/})).toBeNull()
+})
+
 test('only the selected range is previewed, changing it invalidates consent, and a late response cannot restore it', async () => {
   let release!: (value: unknown) => void
   const call = vi.spyOn(api, 'request').mockReturnValueOnce(new Promise(done => { release = done }))

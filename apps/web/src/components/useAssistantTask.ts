@@ -1,5 +1,5 @@
 import { taskLanguage } from '../languages'
-import { msg } from '../messages'
+import { failureMessage, msg } from '../messages'
 import { useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiError } from '../api'
@@ -19,10 +19,11 @@ type Grant = { task: Task; data: Approval; version?: object; token: string; deci
 type Phase = 'preview' | 'run' | 'reset' | 'dismiss' | 'reminder'
 type Props = {
   disclosed: boolean
+  onReset: () => void
   id: string; caseId?: string; language: Language; choice: ReturnType<typeof useDraftModel>; bridge: RefObject<ReviewBridge | null>
 }
 
-export function useAssistantTask({ id, caseId, language, choice, bridge, disclosed }: Props) {
+export function useAssistantTask({ id, caseId, language, choice, bridge, disclosed, onReset }: Props) {
   const client = useQueryClient()
   const en = language === 'en'
   const meeting = ['assistant-history', id]
@@ -103,6 +104,10 @@ export function useAssistantTask({ id, caseId, language, choice, bridge, disclos
       await operation(task.signal)
     } catch (cause) {
       if (task.signal.aborted) return
+      if (cause instanceof ApiError && cause.message.startsWith('client_')) {
+        fail(failureMessage(en, cause.message))
+        return
+      }
       const type = draftFailure(cause)
       fail(type === 'stale' || type === 'accountChanged'
         ? (msg(en, 'useAssistantTask.aSourceModelOrConversationChangedReview'))
@@ -113,7 +118,7 @@ export function useAssistantTask({ id, caseId, language, choice, bridge, disclos
       if (controller.current === task) { controller.current = null; wait(undefined) }
     }
   }
-  async function generate(grant: Grant, signal: AbortSignal, decision?: Decision) {
+  async function generate(grant: Grant, signal: AbortSignal, decision?: Decision, confirmWorkspace?: boolean) {
     const { data, task, token, version } = grant
     if (!choice.matches(data)) throw new ApiError(409, 'subscription_changed')
     if (decision !== 'stop' && version && version !== bridge.current?.version) throw new ApiError(409, 'preview_changed')
@@ -124,7 +129,7 @@ export function useAssistantTask({ id, caseId, language, choice, bridge, disclos
       if (signal.aborted || document.hidden) return
       if (partial.activities) log(partial.activities)
       preview(partial)
-    }, decision)
+    }, decision, confirmWorkspace)
     if (signal.aborted) return
     if (decision === 'stop') { report(draftCopy[language].cancelled); return }
     if (value.continuation) {
@@ -151,7 +156,7 @@ export function useAssistantTask({ id, caseId, language, choice, bridge, disclos
       }
     }
   }
-  function start(task: Task) {
+  function start(task: Task, searchAndSend = false) {
     if (locked || !choice.ready || questions.composing.current) return
     const version = task.draft ? bridge.current?.version : undefined
     if (task.draft && !version) {
@@ -169,14 +174,18 @@ export function useAssistantTask({ id, caseId, language, choice, bridge, disclos
       const next = { task, data, version, token:data.token }
       if (task.scope === 'workspace') setCoverage({ meetings:data.meetings, excluded:data.excluded ?? 0 })
       const verifiedLocal = data.subscription?.remote === false && choice.option?.remote === false
-      if (verifiedLocal || (disclosed && task.mode !== 'extend')) await generate(next, signal)
+      // Only the explicit cross-meeting send action may confirm this fresh, verified preview.
+      if (searchAndSend && choice.delegated && task.mode === 'chat' && task.intent === 'ask' && task.scope === 'workspace') {
+        await generate(next, signal, undefined, true)
+      } else if (!choice.delegated && (verifiedLocal || (disclosed && task.mode !== 'extend'))) await generate(next, signal)
       else approve(next)
     })
   }
-  function proceed(decision?: Decision) {
+  function proceed(decision?: Decision, confirmWorkspace?: boolean) {
     if (!grant || !!grant.decision !== !!decision || phase) return
+    if (choice.delegated && grant.task.scope === 'workspace' && !confirmWorkspace) return
     approve(undefined)
-    void run('run', signal => generate(grant, signal, decision))
+    void run('run', signal => generate(grant, signal, decision, confirmWorkspace))
   }
   function reset(remove = false) {
     const prompt = caseId
@@ -187,6 +196,7 @@ export function useAssistantTask({ id, caseId, language, choice, bridge, disclos
       if (remove) await assistant.remove(id,signal,caseId)
       else await assistant.reset(id,signal,caseId)
       if (signal.aborted) return
+      onReset()
       receive(undefined)
       if (remove) {
         client.setQueryData(key,{ turns:[] })

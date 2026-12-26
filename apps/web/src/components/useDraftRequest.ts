@@ -27,7 +27,7 @@ export function useDraftRequest({ language, question: initial, preserve, onQuest
   const [open, setOpen] = useState(defaultOpen)
   const single = open && preferencesEnabled() && meetingIds.length === 1 ? meetingIds[0] : ''
   const policy = useStateQuery(single, caseId)
-  const choice = useDraftModel(open && !policy.isLoading, false, { meetingModel: policy.data?.options.model })
+  const choice = useDraftModel(open && !policy.isLoading, false, { meetingModel: policy.data?.options.model, localOnly:policy.data?.options.local_only, manualClient:true })
   const [mode, setMode] = useState<Mode>('reply')
   const [question, setQuestion] = useState(initial)
   const [reviewed, setReviewed] = useState<Review>()
@@ -46,7 +46,7 @@ export function useDraftRequest({ language, question: initial, preserve, onQuest
   const pending = useRef<AbortController | null>(null)
   const target = taskLanguage(language, choice.output ?? choice.settings?.ai.language)
   const body: Prompt = { question: question.trim(), mode, case_id: caseId ?? null, meeting_ids: meetingIds,
-    segment_ids: segmentIds, language: target, model: choice.ready ? choice.model : undefined,
+    segment_ids: segmentIds, language: target, model: choice.ready ? choice.model : choice.external ? choice.selected : undefined,
     output_language: choice.output, reasoning: choice.workspace && choice.ready ? choice.effort : undefined }
   const tooLong = [...body.question].length > 500
   const valid = !!body.question && !tooLong

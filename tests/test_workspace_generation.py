@@ -324,10 +324,11 @@ def test_basic_dialogue_never_sends_tools_schema_or_reasoning(monkeypatch, sourc
     assert [arg.args[0] for arg in emit.await_args_list] == ["已", "確認"]
 
 
-def calling(source):
+def calling(source, namespace="meethen"):
     if source in {"openai", "subscription"}:
         fn = {
             "type": "function_call",
+            **({"namespace": namespace} if source == "subscription" else {}),
             "status": "completed",
             "name": "read",
             "arguments": '{"n":1}',
@@ -449,7 +450,12 @@ def test_native_calls_keep_provider_continuations_out_of_transcript(
             return calling(source)
         if source in {"openai", "subscription"}:
             assert body["store"] is False and body["parallel_tool_calls"] is True
-            assert body["tools"][0]["name"] == "read"
+            tool = body["tools"][0]
+            if source == "subscription":
+                assert tool["type"] == "namespace" and tool["name"] == "meethen"
+                assert body["input"][2]["namespace"] == "meethen"
+                tool = tool["tools"][0]
+            assert tool["name"] == "read"
             assert body["input"][1]["encrypted_content"] == "signature"
             assert body["input"][-1] == {
                 "type": "function_call_output",
@@ -490,6 +496,14 @@ def test_native_calls_keep_provider_continuations_out_of_transcript(
     assert result == {"role": "assistant", "content": "已確認"}
     assert [arg.args[0] for arg in emit.await_args_list] == ["已", "確認"]
     assert len(requests) == 2
+
+
+def test_subscription_rejects_calls_outside_the_approved_namespace(monkeypatch):
+    replay(monkeypatch, lambda request: calling("subscription", "unrelated"))
+    with pytest.raises(responses.IncompleteResponse, match="Unexpected tool namespace"):
+        conversation(
+            "subscription", "gpt-5", [{"role": "user", "content": "review"}], TOOLS, AsyncMock()
+        )
 
 
 def test_unknown_model_cannot_enable_tools_without_profile(monkeypatch):

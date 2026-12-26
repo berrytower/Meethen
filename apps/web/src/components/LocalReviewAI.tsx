@@ -57,7 +57,7 @@ function Dialogue({ id, view, scope, en, chats, onSourcesChanged }: Props & { ch
   const meetings = new Set(selected.map(row => row.meeting_id))
   const single = meetings.size === 1 ? selected[0].meeting_id : !selected.length ? id : ''
   const policy = useStateQuery(preferencesEnabled() ? single : '', scope.case_id ?? undefined)
-  const choice = useDraftModel(!policy.isLoading, false, { meetingModel: policy.data?.options.model })
+  const choice = useDraftModel(!policy.isLoading, false, { meetingModel: policy.data?.options.model, localOnly:policy.data?.options.local_only, manualClient:true })
   const manifest = useMemo(() => JSON.stringify([
     id, scope.case_id, scope.meeting_ids, scope.first, scope.last, view.digest, view.remote_digest,
     view.visible_meeting_ids, view.quotes,
@@ -236,7 +236,11 @@ function Dialogue({ id, view, scope, en, chats, onSourcesChanged }: Props & { ch
           if (!e.repeat) void run('send')
         }}/>
     </label>
-    <details className="minutes-note"><summary><ModelDestination choice={choice} en={en}/> {msg(en, 'LocalReviewAI.whatWillBeSent')}</summary><p>{msg(en, 'LocalReviewAI.sendsYourQuestionSelectedTextSourceTypes')}</p></details>
+    <details className="minutes-note">
+      <summary><ModelDestination choice={choice} en={en}/> {msg(en, 'LocalReviewAI.whatWillBeSent')}</summary>
+      <p>{msg(en, 'LocalReviewAI.sendsYourQuestionSelectedTextSourceTypes')}</p>
+      {choice.workspace && <p>{msg(en, 'AssistantActivity.mayIncludeWritingPreferencesTemplateAndGlossary')}</p>}
+    </details>
     {tooLong && <p role="alert">{t.questionLimit}</p>}
     {error && <p role="alert">{error}</p>}
     <div className="minutes-actions">

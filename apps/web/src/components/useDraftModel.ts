@@ -1,24 +1,27 @@
 import type { OutputLanguage } from '../languages'
 import { useState } from 'react'
 import { subscriptionEnabled } from '../draftMode'
-import { canListen, preferencesEnabled, useModels, usePreferences, supportedEfforts, type Effort } from '../preferences'
+import { canListen, manualClient, preferencesEnabled, useMinutesClients, useModels, usePreferences, supportedEfforts, type Effort } from '../preferences'
 import type { DraftDestination } from './draftRequest'
 import { useChatGPTAccount } from './useChatGPTAccount'
 
-export function useDraftModel(enabled: boolean, organize = false, initial?: { output?: OutputLanguage; model?: string; reasoning?: Effort; meetingModel?: string; localOnly?: boolean }) {
+export function useDraftModel(enabled: boolean, organize = false, initial?: { output?: OutputLanguage; model?: string; reasoning?: Effort; meetingModel?: string; localOnly?: boolean; manualClient?: boolean }) {
   const workspace = preferencesEnabled()
   const subscription = !initial?.localOnly && (!workspace || subscriptionEnabled())
   const account = useChatGPTAccount(enabled && subscription)
   const preferences = usePreferences()
   const models = useModels({ enabled })
+  const manual = enabled && workspace && !!initial?.manualClient && !initial.localOnly
+  const clients = useMinutesClients(manual)
   const [output, changeOutput] = useState<OutputLanguage | undefined>(initial?.output)
   const [temporary, choose] = useState<string | undefined>(initial?.model)
   const current = account.query.data
   const settings = workspace ? preferences.data : undefined
   const available = workspace ? (models.data ?? []).filter(m => m.kind === 'llm') : []
+  if (manual && clients.isSuccess && Array.isArray(clients.data)) available.push(...clients.data.filter(manualClient))
   const selected = temporary ?? (initial?.meetingModel || (organize && settings?.organize_llm) || settings?.llm)
   const external = !!selected?.includes(':')
-  const option = available.find(m => m.id === selected)
+  const option = available.find(m => m.id === selected && (!manualClient(m) || temporary === m.id))
   const accountId = external ? option?.generation ?? '' : subscription && account.connected ? current?.account_id ?? '' : ''
   // A saved choice no longer offered by the subscription needs an explicit replacement.
   const model = external ? option?.id ?? '' : subscription ? account.resolveModel(selected || account.preference) : ''
@@ -38,10 +41,11 @@ export function useDraftModel(enabled: boolean, organize = false, initial?: { ou
     if (!ready || subscription_error || !target || target.account_id !== accountId || target.model !== model ||
       target.revision !== revision || target.effort !== undefined && (target.effort ?? 'auto') !== effort) return false
     if (option) return target.generation === option.generation && target.provider === option.provider &&
-      target.host === option.host && target.remote === option.remote
+      target.host === option.host && target.remote === option.remote && (!manualClient(option) || !!option.email && target.email === option.email)
     return !current?.email || !target.email || current.email === target.email
   }
   function reload() {
+    if (manual) void clients.refetch()
     if (workspace) { void preferences.refetch(); void models.refetch() }
     if (subscription) {
       void account.query.refetch()
@@ -52,5 +56,5 @@ export function useDraftModel(enabled: boolean, organize = false, initial?: { ou
   return { output, changeOutput, account, accountId, model, selected: selected || (!external && account.preference) || '', name, ready, loading, matches, reload, currentModel, effort, changeEffort,
     workspace, settings, revision, subscription, available, option, temporary, choose, external, refreshing,
     failed: workspace && (preferences.isError || models.isError),
-    service, canListen: ready && canListen(option), override }
+    service, delegated: manualClient(option), canListen: ready && canListen(option), override }
 }

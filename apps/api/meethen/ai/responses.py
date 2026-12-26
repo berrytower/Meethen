@@ -14,6 +14,7 @@ from . import generation, live_text, profile
 type Access = str | generation.Target
 
 DESTINATION = RESOURCE + "/responses"
+_NAMESPACE = "meethen"
 
 
 class IncompleteResponse(RuntimeError):
@@ -92,9 +93,20 @@ async def chat(
             )
     options: dict[str, Any] = {"input": dialogue.history(source, messages)}
     if tools:
-        options["tools"] = [
-            {"type": "function", "strict": False, **tool["function"]} for tool in tools
-        ]
+        functions = [{"type": "function", "strict": False, **tool["function"]} for tool in tools]
+        # Sign in with ChatGPT only accepts grouped function definitions here.
+        options["tools"] = (
+            [
+                {
+                    "type": "namespace",
+                    "name": _NAMESPACE,
+                    "description": "Work with the meeting evidence approved for this task.",
+                    "tools": functions,
+                }
+            ]
+            if source == "subscription"
+            else functions
+        )
         options["parallel_tool_calls"] = config.parallel
         if config.thinking:
             options["include"] = ["reasoning.encrypted_content"]
@@ -189,8 +201,9 @@ async def _responses(
     options: dict[str, Any],
     limits: float | httpx.Timeout,
 ) -> dialogue.Message:
+    subscription = isinstance(token, str) or token.source == "subscription"
     if isinstance(token, generation.Target):
-        if token.url.rstrip("/") != RESOURCE:
+        if token.url.rstrip("/") != RESOURCE or token.source not in {"openai", "subscription"}:
             raise IncompleteResponse("Unexpected Responses destination.")
         options.update(profile.inference(token.source, model, token.effort, token.levels))
         token = token.key
@@ -260,6 +273,12 @@ async def _responses(
             elif event.type == "response.completed":
                 if unfinished:
                     raise IncompleteResponse("Unfinished message.")
+                if subscription and any(
+                    getattr(item, "type", None) == "function_call"
+                    and getattr(item, "namespace", None) != _NAMESPACE
+                    for item in event.response.output or []
+                ):
+                    raise IncompleteResponse("Unexpected tool namespace.")
                 return await _completed(event.response, reply, expects_call)
             elif event.type == "response.failed":
                 code = str(event.response.error.code) if event.response.error else "unknown"

@@ -9,6 +9,7 @@ from fastapi.concurrency import run_in_threadpool
 from . import draft_models
 from .ai import profile, responses
 from .ai.agents import minutes
+from .ai.assignments import MeetingTask
 from .ai.budget import estimate
 from .ai.prompts import minutes as prompt
 
@@ -130,7 +131,7 @@ def _next_level(
 
 
 async def organize(
-    bearer: responses.Access,
+    bearer: responses.Access | MeetingTask,
     model: str,
     language: prompt.Language,
     rows: list[minutes.Source],
@@ -141,6 +142,11 @@ async def organize(
     checkpoint: Callable[[Checkpoints], Awaitable[None]] | None = None,
 ) -> minutes.Content:
     # The reviewed source, budget and prompt are rechecked before dispatch.
+    if isinstance(bearer, MeetingTask):
+        if expected != 1:
+            raise HTTPException(422, "minutes_range_too_large")
+        raw = await bearer.organize(language, [row.record() for row in rows])
+        return minutes.decode(raw, rows)
     if expected == 1:
         return await minutes.generate(bearer, model, language, rows)
     groups: Sequence[list[minutes.Source] | list[minutes.Note]] = await run_in_threadpool(

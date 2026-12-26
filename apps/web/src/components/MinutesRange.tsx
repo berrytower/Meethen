@@ -35,6 +35,7 @@ export function MinutesRange({ audio, viewResults, id, caseId, language, first, 
   const [draft, setDraft] = useState<{first:string;last:string;extend:boolean}>()
   const [sourceOpen, showSources] = useState(false)
   const [extra, extend] = useState<boolean>()
+  const [approved, approve] = useState<string>()
   const [precheck, enable] = useState(false)
   const [separate, split] = useState(false)
   const probing=useAudioProbe()
@@ -44,12 +45,13 @@ export function MinutesRange({ audio, viewResults, id, caseId, language, first, 
   const query = useStateQuery(preferencesEnabled() || viewResults ? id : '',caseId,check.isPending)
   const state = query.data
   const policy = state?.options
-  const choice = useDraftModel(true,true,{meetingModel:policy?.model})
-  const other = useDraftModel(true,false,{meetingModel:policy?.model})
+  const choice = useDraftModel(true,true,{meetingModel:policy?.model,localOnly:policy?.local_only,manualClient:true})
+  const other = useDraftModel(true,false,{meetingModel:policy?.model,localOnly:policy?.local_only})
+  const delegated = choice.delegated
   const proof = separate ? other : choice
   const checking = check.isPending
   const blocked = !!policy?.local_only && choice.option?.remote !== false
-  const extension = extra ?? choice.settings?.extend ?? false
+  const extension = !delegated && (extra ?? choice.settings?.extend ?? false)
   const effort = choice.workspace ? choice.effort : undefined
   const template=choice.settings?.ai.template
   const requested = useRef('')
@@ -64,14 +66,14 @@ export function MinutesRange({ audio, viewResults, id, caseId, language, first, 
   const changed=coverage?.changed.filter(inRange).length??0
   const pendingItems=state?.review.findings?.filter(f=>f.number&&inRange(f.number)).length??0
   const done=!!count&&count===reviewed&&!changed
-  const runCheck=precheck&&(!done||force)
+  const runCheck=!delegated&&precheck&&(!done||force)
   const canListen=audio&&proof.canListen&&(!policy?.local_only||proof.option?.remote===false)
   const proofTarget=JSON.stringify([id,caseId,state?.version,state?.review.id,from,to,scope,force,runCheck,audio,proof.ready,proof.model,proof.accountId,!!policy?.local_only])
   const recording=useRecordingChoice(proofTarget)
   const codex=audio&&!policy?.local_only?recording.codex:undefined
   const hear=recording.listen&&(!!codex||!!canListen)
   const valid=validRange(from,to)&&visible?.length!==0
-  const selected = choice.model || undefined
+  const selected = choice.model || (choice.external ? choice.selected : undefined)
   const targetLanguage = taskLanguage(language, choice.output ?? choice.settings?.ai.language)
   const selectionKey = JSON.stringify([targetLanguage,first,last,choice.accountId,choice.model,choice.revision,effort,choice.output])
   const key = JSON.stringify([selectionKey,state?.version,state?.review.id])
@@ -87,7 +89,7 @@ export function MinutesRange({ audio, viewResults, id, caseId, language, first, 
   useEffect(()=>{setDraft(undefined);showSources(false)},[first,last])
   const prepared=requested.current===key && !!preview && choice.matches(preview) && !!preview.sources.length
   const stale=!!preview&&requested.current===key&&choice.ready&&!prepared
-  const disabled=!prepared||!valid||pending||checking||!!(state&&['queued','running'].includes(state.status))||
+  const disabled=!prepared||!valid||pending||checking||delegated&&approved!==preview?.token||!!(state&&['queued','running'].includes(state.status))||
     runCheck&&(probing||scope==='changed'&&!changed&&!force||!state?.version||!proof.ready||!!policy?.local_only&&proof.option?.remote!==false)
   const inputErr=!!draft&&!validRange(Number(draft.first),Number(draft.last))
   const empty=!!draft&&coverage&&!coverage.available.some(n=>n>=Number(draft.first)&&n<=Number(draft.last))
@@ -122,7 +124,13 @@ export function MinutesRange({ audio, viewResults, id, caseId, language, first, 
     {!full&&!custom&&<button type="button" className="wb-text-button" disabled={checking} onClick={()=>update('1',String(total))}>{msg(en, 'MinutesRange.useEntireMeeting')}</button>}
     {prepared&&!!preview.hidden?.length&&<p className="minutes-note">{msg(en, 'MinutesRange.hiddenPassagesSkipped')} · {preview.hidden.length}</p>}
     {prepared&&!!preview.batches&&preview.batches>1&&<small className="minutes-note">{msg(en, 'MinutesRange.sourceBatches')}{preview.batches}{en?'':' 批'}</small>}
-    {state?.version && <fieldset className="check-first" disabled={checking}>
+    {delegated && <fieldset className="check-first" disabled={!prepared || pending}>
+      <small>{msg(en, choice.option?.source === 'claude_code' ? 'MinutesClients.claudeUsage' : 'MinutesClients.googleUsage')}</small>
+      <label><input type="checkbox" checked={!!preview && approved === preview.token}
+        onChange={event=>approve(event.target.checked ? preview?.token : undefined)}/>
+        <span>{msg(en, 'MinutesClients.approve', { provider: choice.service })} <bdi>{choice.option?.email}</bdi></span></label>
+    </fieldset>}
+    {!delegated && state?.version && <fieldset className="check-first" disabled={checking}>
       {done&&!force?<div className="tr-links"><span>{msg(en, 'MinutesRange.alreadyChecked')}</span>
         <button type="button" className="wb-text-button" onClick={()=>{redo(true);enable(true)}}>{msg(en, 'MinutesRange.recheck')}</button></div>:
         <label><input type="checkbox" checked={precheck} onChange={e=>{enable(e.target.checked);redo(false);recording.set(false,false)}}/>
@@ -169,7 +177,7 @@ export function MinutesRange({ audio, viewResults, id, caseId, language, first, 
             <label>{msg(en, 'MinutesRange.lastPassage')}<input type="number" min={1} max={total} value={draft.last} onChange={e=>setDraft({...draft,last:e.target.value})}/></label>
           </div>
           {(inputErr||empty)&&<p role="alert">{msg(en, 'MinutesRange.checkTheRangeAndIncludeAVisible')}</p>}
-          {choice.workspace&&<label className="minutes-extend"><input type="checkbox" checked={draft.extend} onChange={e=>setDraft({...draft,extend:e.target.checked})}/>
+          {choice.workspace&&!delegated&&<label className="minutes-extend"><input type="checkbox" checked={draft.extend} onChange={e=>setDraft({...draft,extend:e.target.checked})}/>
             {msg(en, 'MinutesRange.compareWithOtherMeetingsAfterOrganizing')}</label>}
           {preview&&draft.first===first&&draft.last===last&&<button type="button" className="wb-text-button" onClick={()=>showSources(true)}>{msg(en, 'MinutesRange.reviewSourceText')} · {preview.sources.length}{msg(en, 'MinutesRange.passages2')}</button>}
           <div className="scope-confirm"><button className="wb-text-button" type="button" onClick={()=>setDraft(undefined)}>{msg(en, 'MinutesRange.cancel')}</button>

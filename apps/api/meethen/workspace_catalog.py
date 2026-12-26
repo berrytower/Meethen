@@ -11,6 +11,7 @@ from urllib.parse import urlsplit
 
 from fastapi import HTTPException
 
+from . import meeting_clients
 from .ai import profile as profiles
 from .model_files import WHISPER, ModelFiles, inspect_weights, local_generation
 from .provider_credentials import CredentialStore
@@ -59,6 +60,9 @@ class Catalog:
         self.cache = cache
         self.files = ModelFiles(models_dir or root / "models")
         self.resources = ResourceManager(root, file_access=self._hold_model)
+        # No CLI credentials, account names or connection settings enter the database.
+        self.minutes_clients: dict[str, meeting_clients.Connection] = {}
+        self.client_attempts: dict[str, object] = {}
 
     @contextmanager
     def _hold_model(self, model: Document) -> Iterator[None]:
@@ -77,6 +81,9 @@ class Catalog:
             yield
 
     def close(self) -> None:
+        with registry_lock:
+            self.minutes_clients.clear()
+            self.client_attempts.clear()
         self.resources.close()
         self.files.close()
 
@@ -275,6 +282,44 @@ def models_for(pid: str, profile: Document) -> Iterator[Document]:
 
 def public(model: Document) -> Document:
     return {k: v for k, v in model.items() if k not in {"url", "key"}}
+
+
+def _client_option(client: meeting_clients.Connection, model: str) -> Document:
+    source = client.client
+    provider, host = meeting_clients.PROVIDERS[source]
+    return {
+        "id": source + ":" + model,
+        "name": client.models[model],
+        "email": client.account.email,
+        "provider": provider,
+        "host": host,
+        "model": model,
+        "source": source,
+        "kind": "llm",
+        "remote": True,
+        "available": True,
+        "status": "ready",
+        "generation": client.generation,
+        "capabilities": ["manual_meeting", "structured"],
+    }
+
+
+def minutes_client(model_id: str) -> tuple[meeting_clients.Connection, Document]:
+    source, _, model = model_id.partition(":")
+    with registry_lock:
+        client = catalog().minutes_clients.get(source)
+        if not client or model not in client.models:
+            raise HTTPException(409, "model_unavailable")
+        return client, _client_option(client, model)
+
+
+def minutes_clients() -> list[Document]:
+    with registry_lock:
+        return [
+            _client_option(client, model)
+            for client in catalog().minutes_clients.values()
+            for model in client.models
+        ]
 
 
 def models() -> list[Document]:

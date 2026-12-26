@@ -145,7 +145,7 @@ async function exercise(restart) {
       }
       const view = /^\/(?:desk|system|workspace|meetings|assets|fonts)(?:\/|$)/.test(pathname)
       const data = /^\/api\/v1\/(?:meetings|cases|decisions|action-items|record-links)(?:\/|$)/.test(pathname)
-        || /^\/api\/v1\/workspace\/(?:speech|preferences|providers)$/.test(pathname)
+        || /^\/api\/v1\/workspace\/(?:speech|preferences|providers|minutes-clients)$/.test(pathname)
         || pathname === '/api/v1/search/transcript'
         || pathname === '/api/v1/assistant/reminders'
         || pathname === '/api/v1/system/chatgpt'
@@ -233,6 +233,13 @@ async function exercise(restart) {
     await expect(page.getByRole('heading', { name: 'ChatGPT 訂閱' })).toBeVisible()
     await expect(page.locator('.wb-chatgpt-account')).toContainText('尚未連接 ChatGPT')
     await expect(button(page, '連接 ChatGPT 訂閱')).toBeVisible()
+    await expect(page.getByText(/均未以真實訂閱實測/)).toBeVisible()
+    for (const command of ['claude auth login', 'agy login']) {
+      const guide = page.locator('#providers details').filter({ hasText: command })
+      await guide.locator('summary').click()
+      await expect(guide.locator('code')).toHaveText(command)
+      await guide.locator('summary').click()
+    }
     await expect(button(page, '進階設定')).toHaveAttribute('aria-expanded', 'false')
     await shot('disconnected')
     await button(page, '連接已有服務').click()
