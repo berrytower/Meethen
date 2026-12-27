@@ -21,6 +21,7 @@ if sys.platform == "win32":
     import ctypes
     from ctypes import wintypes
 
+    _CREATION_FLAGS = subprocess.CREATE_NO_WINDOW
     _kernel = ctypes.WinDLL("kernel32", use_last_error=True)
     _kernel.CreateJobObjectW.argtypes = [wintypes.LPVOID, wintypes.LPCWSTR]
     _kernel.CreateJobObjectW.restype = wintypes.HANDLE
@@ -30,36 +31,39 @@ if sys.platform == "win32":
     _kernel.TerminateJobObject.argtypes = [wintypes.HANDLE, wintypes.UINT]
     _kernel.CloseHandle.argtypes = [wintypes.HANDLE]
 
+    def _track(child: subprocess.Popen[bytes]) -> Callable[[], None]:
+        """Keep helpers that inherit the request's pipes in the same Windows job."""
+        job = _kernel.CreateJobObjectW(None, None)
+        if not job:
+            raise ctypes.WinError(ctypes.get_last_error())
+        handle = _kernel.OpenProcess(0x100 | 0x1, False, child.pid)  # SET_QUOTA | TERMINATE
+        try:
+            if not handle or not _kernel.AssignProcessToJobObject(job, handle):
+                raise ctypes.WinError(ctypes.get_last_error())
+        except OSError:
+            _kernel.CloseHandle(job)
+            raise
+        finally:
+            if handle:
+                _kernel.CloseHandle(handle)
 
-def _track(child: subprocess.Popen[bytes]) -> Callable[[], None]:
-    """Keep helper processes with inherited pipes in this request's process group."""
-    if sys.platform != "win32":
+        def stop_job() -> None:
+            _kernel.TerminateJobObject(job, 1)
+            _kernel.CloseHandle(job)
+
+        return stop_job
+
+else:
+    _CREATION_FLAGS = 0
+
+    def _track(child: subprocess.Popen[bytes]) -> Callable[[], None]:
+        """Stop the entire process group created by start_new_session."""
 
         def stop_group() -> None:
             with suppress(ProcessLookupError):
                 os.killpg(child.pid, signal.SIGKILL)
 
         return stop_group
-
-    job = _kernel.CreateJobObjectW(None, None)
-    if not job:
-        raise ctypes.WinError(ctypes.get_last_error())
-    handle = _kernel.OpenProcess(0x100 | 0x1, False, child.pid)  # SET_QUOTA | TERMINATE
-    try:
-        if not handle or not _kernel.AssignProcessToJobObject(job, handle):
-            raise ctypes.WinError(ctypes.get_last_error())
-    except OSError:
-        _kernel.CloseHandle(job)
-        raise
-    finally:
-        if handle:
-            _kernel.CloseHandle(handle)
-
-    def stop_job() -> None:
-        _kernel.TerminateJobObject(job, 1)
-        _kernel.CloseHandle(job)
-
-    return stop_job
 
 
 class ClientError(Exception):
@@ -160,8 +164,8 @@ async def invoke(
                     stdin=subprocess.PIPE,
                     stdout=subprocess.PIPE,
                     stderr=subprocess.PIPE,
-                    creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0,
-                    start_new_session=os.name != "nt",
+                    creationflags=_CREATION_FLAGS,
+                    start_new_session=sys.platform != "win32",
                 )
                 assert child.stdin and child.stdout and child.stderr
                 readers = [
